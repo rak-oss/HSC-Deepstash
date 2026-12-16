@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#24302f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="সূত্র">
+<title>সূত্র মুখস্থ ইঞ্জিন</title>
+<meta name="claude:search" content="A Bengali formula memorization app for HSC physics, chemistry and math, styled like a classroom blackboard with chalk colours. It uses evidence-based study methods: active recall with confidence ratings, cloze hints, same-day relearning, spaced repetition on 1, 3, 7, 14 and 30 day steps, worked examples followed by practice problems, an interleaved which-formula quiz, why-questions and a weak-formula list. Like Anki or a formula flashcard deck with an exam countdown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=STIX+Two+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm but alive
+   IDEA a classroom blackboard: chalk formulas on slate inside a wooden frame
+   PICTURE the flashcard itself, a framed board with the formula in chalk, plus a 5-step revision ladder
+   COLOUR slate ground, chalk white ink, chalk yellow / pink / blue per subject, wood frame
+   TYPE Hind Siliguri for Bangla text + STIX Two Text for formulas
+   LAYOUT laptop: card left 2/3, panel right; phone: title, card, buttons, panel */
+:root{color-scheme:dark;--bg:#1b2225;--board:#24302f;--board2:#1f2a29;--ink:#f1efe6;--dim:#b9bdb4;--line:#3a4746;--wood:#9a6a3a;--wood2:#6e4826;--yel:#ffd84a;--pink:#ff8fa3;--blue:#8fd3ff;--good:#9be39b;--bad:#ff8f7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.f{font-family:'STIX Two Text','Hind Siliguri',serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 8px}
+.top{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.sub{color:var(--dim);margin:6px 0 0}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat b{display:block;font-size:30px;line-height:1.1;color:var(--yel);white-space:nowrap}
+.stat:nth-child(2) b{color:var(--pink)}.stat:nth-child(3) b{color:var(--blue)}
+.stat span{font-size:14px;color:var(--dim)}
+.lnk{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font-size:14px;min-height:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 0}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}
+select,input[type=date]{background:var(--board2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px}
+.tabs{display:flex;gap:4px;margin:22px 0 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 16px;min-height:44px;color:var(--dim);font-weight:600;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--yel)}
+</style>
+<header class="wrap">
+  <div class="top">
+    <div>
+      <h1>সূত্র মুখস্থ ইঞ্জিন</h1>
+      <p class="sub">নিজে মনে করো, যাচাই করো, প্রয়োগ করো। রিভিশনের দিন নিজে থেকেই ঠিক হয়।</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="exDays">–</b><span>দিন বাকি HSC পর্যন্ত · <button class="lnk" id="exEdit">তারিখ বদলাও</button></span>
+        <div id="exBox" hidden style="margin-top:6px"><label for="exDate" style="font-size:14px;color:var(--dim)">পরীক্ষার তারিখ </label><input type="date" id="exDate"></div></div>
+      <div class="stat"><b id="dueN">–</b><span>আজকের রিভিশন</span></div>
+      <div class="stat"><b id="masN">–</b><span>আয়ত্তে এসেছে</span></div>
+    </div>
+  </div>
+  <div class="bar" id="subj" role="group" aria-label="বিষয়"></div>
+  <div class="bar">
+    <label for="lvl" style="color:var(--dim)">শ্রেণি</label>
+    <select id="lvl"><option value="">SSC + HSC</option><option value="s">শুধু SSC-র মৌলিক</option><option value="h">শুধু HSC</option></select>
+    <label for="lim" style="color:var(--dim);margin-left:8px">দিনে নতুন সূত্র</label>
+    <select id="lim"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="rev" aria-selected="true">রিভিশন</button>
+    <button class="tab" role="tab" data-t="prac" aria-selected="false">অঙ্ক অনুশীলন</button>
+    <button class="tab" role="tab" data-t="quiz" aria-selected="false">কুইজ</button>
+    <button class="tab" role="tab" data-t="list" aria-selected="false">সব সূত্র</button>
+    <button class="tab" role="tab" data-t="prog" aria-selected="false">অগ্রগতি</button>
+  </nav>
+</header>
+
+<style>
+main{padding:24px 0 48px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.frame{background:linear-gradient(135deg,var(--wood),var(--wood2));padding:12px;border-radius:14px;box-shadow:0 10px 0 -4px #0004}
+.board{position:relative;background:radial-gradient(ellipse at 30% 20%,#ffffff0d,transparent 60%),radial-gradient(ellipse at 80% 90%,#ffffff08,transparent 50%),var(--board);border-radius:6px;min-height:380px;padding:clamp(20px,4vw,40px);display:flex;flex-direction:column;gap:14px}
+.tag{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+.tag span{border:1px solid currentColor;border-radius:999px;padding:1px 10px}
+.qname{font-size:clamp(24px,3.6vw,34px);font-weight:700;line-height:1.25}
+.hint{color:var(--dim);margin:0}
+.formula{font-size:clamp(26px,4.6vw,44px);line-height:1.3;color:var(--yel);overflow-wrap:anywhere;animation:chalk .5s ease-out}
+.cloze{font-size:clamp(24px,4vw,38px);line-height:1.3;color:var(--blue);overflow-wrap:anywhere}
+@keyframes chalk{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.vars{color:var(--ink);border-top:1px dashed var(--line);padding-top:12px;margin:0}
+details.why{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+details.why summary{cursor:pointer;color:var(--pink);font-weight:600}
+details.why p{margin:8px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.btn{border:0;border-radius:10px;padding:10px 18px;min-height:48px;font-weight:600;background:var(--ink);color:var(--bg)}
+.btn.g{background:var(--good)}.btn.h{background:var(--yel)}.btn.b{background:var(--bad)}.btn.u{background:var(--blue)}
+.btn.o{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn small{font-weight:400;opacity:.75;margin-left:6px}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:12px}
+.toast{border-left:4px solid var(--pink);background:color-mix(in srgb,var(--pink) 12%,transparent);padding:8px 12px;border-radius:6px;margin:0}
+.panel{background:var(--board2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h2{font-size:20px;margin:0 0 6px}
+.ladder{display:flex;align-items:flex-end;gap:6px;height:200px;margin-top:12px}
+.step{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.step div{width:100%;border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--blue) 35%,var(--board));display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-weight:700;font-size:18px;transition:height .4s}
+.step:first-child div{background:var(--line)}.step:last-child div{background:var(--yel);color:var(--bg)}
+.step span{font-size:13px;color:var(--dim);margin-top:6px;white-space:nowrap}
+.note{font-size:14px;color:var(--dim);margin:10px 0 0}
+.how{margin:14px 0 0;padding-left:18px;font-size:14px;color:var(--dim)}
+.how li{margin:4px 0}
+.how b{color:var(--ink);font-weight:600}
+</style>
+<main class="wrap">
+  <section class="view on" id="v-rev">
+    <div class="grid">
+      <div>
+        <div class="frame"><div class="board" id="card"></div></div>
+        <div class="meta"><span id="qinfo"></span><span id="keys"></span></div>
+      </div>
+      <aside class="panel">
+        <h2>রিভিশনের সিঁড়ি</h2>
+        <p class="note" style="margin:0">নিশ্চিত হয়ে ঠিক লিখলে সূত্র এক ধাপ ওঠে। ভুল হলে আজই আবার আসবে, ঠিক না হওয়া পর্যন্ত।</p>
+        <div class="ladder" id="lad1"></div>
+        <ul class="how">
+          <li><b>নিজে মনে করা:</b> চিনে ফেলার চেয়ে লিখে মনে করা বেশি টেকে।</li>
+          <li><b>আত্মবিশ্বাস:</b> নিশ্চিত হয়েও ভুল হলে সেটা পরে বেশি মনে থাকে।</li>
+          <li><b>ইঙ্গিত:</b> পুরোটা না এলে অংশ দেখে নিজে বাকিটা বের করো।</li>
+          <li><b>ছড়ানো রিভিশন:</b> ১, ৩, ৭, ১৪, ৩০ দিন পরপর।</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+<style>
+.ex{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#0002}
+.ex summary{cursor:pointer;font-weight:600;color:var(--blue)}
+.ex p{margin:8px 0 0}
+.sol{color:var(--yel)}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ans input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:18px;min-height:48px;width:12em}
+.unit{font-size:18px;white-space:nowrap}
+.pstat{font-size:30px;line-height:1.1;color:var(--yel);font-weight:700}
+</style>
+  <section class="view" id="v-prac">
+    <div class="grid">
+      <div class="frame"><div class="board" id="pr"></div></div>
+      <aside class="panel">
+        <h2>অঙ্ক অনুশীলন</h2>
+        <p class="note" style="margin:0">প্রথমে একটা সমাধান করা উদাহরণ দেখবে, তারপর একই ধরনের অঙ্ক নিজে করবে। একবার ঠিক হয়ে গেলে পরের বার উদাহরণ ভাঁজ করা থাকবে, যাতে নিজের উপর বেশি ভরসা করতে হয়।</p>
+        <p class="note">অঙ্কগুলো বিভিন্ন অধ্যায় থেকে মিশিয়ে আসে। যে সূত্রগুলো রিভিশনে শুরু করেছ, সেগুলো আগে আসে। এখন শুধু পদার্থবিজ্ঞানের অঙ্ক আছে।</p>
+        <div class="pstat" id="pst" style="margin-top:14px">–</div><span class="note">অঙ্ক অন্তত একবার ঠিক হয়েছে</span>
+      </aside>
+    </div>
+  </section>
+
+<style>
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.qopts{grid-template-columns:minmax(0,1fr)}}
+.opt{background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:56px;text-align:left;font-size:19px;color:var(--ink)}
+.opt:hover{border-color:var(--ink)}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,transparent)}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.prob{font-size:19px;line-height:1.55;margin:0}
+.score{font-size:64px;line-height:1;color:var(--yel);font-weight:700}
+.wrong{margin:8px 0 0;padding-left:20px}
+</style>
+  <section class="view" id="v-quiz">
+    <div class="grid">
+      <div>
+        <div class="bar" id="qmode" style="margin:0 0 14px" role="group" aria-label="কুইজের ধরন">
+          <button class="chip" data-m="app" aria-pressed="true">কোন সূত্র লাগবে?</button>
+          <button class="chip" data-m="nf" aria-pressed="false">নাম ↔ সূত্র (ওয়ার্ম-আপ)</button>
+        </div>
+        <div class="frame"><div class="board" id="qz"></div></div>
+      </div>
+      <aside class="panel">
+        <h2>কুইজ কীভাবে চলে</h2>
+        <p class="note" style="margin:0"><b style="color:var(--ink)">কোন সূত্র লাগবে?</b> পরীক্ষায় সূত্রের নাম দেওয়া থাকে না, থাকে একটা সমস্যা। বিভিন্ন অধ্যায়ের সমস্যা মিশিয়ে দেওয়া হয়, যাতে ঠিক সূত্র বাছার দক্ষতা তৈরি হয়। এখন শুধু পদার্থবিজ্ঞান।</p>
+        <p class="note"><b style="color:var(--ink)">নাম ↔ সূত্র</b> হালকা ওয়ার্ম-আপ। এতে শুধু চিনতে হয়, তাই আসল মুখস্থের জন্য রিভিশনটাই বেশি জরুরি।</p>
+        <p class="note">ভুল করা সূত্রগুলো আজকের রিভিশনে চলে যায়।</p>
+        <div id="qhist" class="note"></div>
+      </aside>
+    </div>
+  </section>
+
+<style>
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.add{grid-template-columns:minmax(0,1fr)}}
+.add label{display:block;font-size:14px;color:var(--dim);margin-bottom:4px}
+.add input,.add textarea,.add select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+.add .full{grid-column:1/-1}
+.sym{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sym button{background:var(--board);border:1px solid var(--line);border-radius:8px;min-width:40px;min-height:40px;font-size:17px}
+.search{width:100%;background:var(--board2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;margin:4px 0 6px}
+.rows{list-style:none;padding:0;margin:0}
+.rows li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:6px 18px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
+@media(max-width:640px){.rows li{grid-template-columns:minmax(0,1fr)}}
+.rows .nm{font-weight:600}.rows .nm i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.rows .fx{font-size:20px;color:var(--yel);overflow-wrap:anywhere}
+.rows .vx{grid-column:1/-1;font-size:14px;color:var(--dim)}
+.st{font-size:13px;color:var(--dim);white-space:nowrap;display:flex;gap:8px;align-items:center}
+.del{background:none;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 10px;color:var(--bad)}
+</style>
+  <section class="view" id="v-list">
+    <form class="panel add" id="addf" autocomplete="off">
+      <h2 class="full">নিজের সূত্র যোগ করো</h2>
+      <div><label for="a-n">সূত্রের নাম</label><input id="a-n" required placeholder="যেমন: আলোর বেগ"></div>
+      <div><label for="a-s">বিষয়</label><select id="a-s"></select></div>
+      <div class="full"><label for="a-f">সূত্র</label><input id="a-f" class="f" required placeholder="c = νλ" style="font-size:19px">
+        <div class="sym" id="syms"></div></div>
+      <div class="full"><label for="a-v">প্রতীকের অর্থ ও একক (ইচ্ছা হলে)</label><textarea id="a-v" rows="2" placeholder="c = আলোর বেগ (m/s), ν = কম্পাঙ্ক, λ = তরঙ্গদৈর্ঘ্য"></textarea></div>
+      <div class="full"><button class="btn" type="submit">যোগ করো</button> <span id="addmsg" class="note"></span></div>
+    </form>
+    <label for="q" class="note" style="display:block;margin-top:20px">খুঁজে দেখো</label>
+    <input id="q" class="search" type="search" placeholder="নাম বা সূত্র লিখো…">
+    <p class="note" id="cnt"></p>
+    <ul class="rows" id="rows"></ul>
+  </section>
+
+<style>
+.prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.prog{grid-template-columns:minmax(0,1fr)}}
+.sr{margin:16px 0 0}
+.sr b{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.sr b span{font-weight:400;color:var(--dim)}
+.seg{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--line);margin-top:6px}
+.seg i{display:block;height:100%}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin-top:14px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.weak{list-style:none;padding:0;margin:10px 0 0}
+.weak li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.weak .f{color:var(--yel)}
+</style>
+  <section class="view" id="v-prog">
+    <div class="prog">
+      <div>
+        <div class="panel"><h2>বিষয়ভিত্তিক অবস্থা</h2><div id="subs"></div>
+          <div class="key"><span><i style="background:var(--yel)"></i>আয়ত্তে</span><span><i style="background:var(--blue)"></i>শিখছি</span><span><i style="background:var(--line)"></i>শুরু হয়নি</span></div>
+        </div>
+        <div class="panel" style="margin-top:24px"><h2>দুর্বল সূত্র</h2>
+          <p class="note" style="margin:0">যেগুলো দুইবার বা তার বেশি ভুলেছ, অথবা নিশ্চিত হয়েও ভুল লিখেছ।</p>
+          <ul class="weak" id="weak"></ul><div id="weakAct" style="margin-top:12px"></div>
+        </div>
+      </div>
+      <div class="panel"><h2>রিভিশনের সিঁড়ি</h2><div class="ladder" id="lad2"></div>
+        <p class="note">অগ্রগতি এই ব্রাউজারেই সেভ থাকে। অন্য ফোন বা ব্রাউজারে খুললে নতুন করে শুরু হবে।</p>
+        <div style="margin-top:14px" id="rst"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const SUB=[{k:'p',n:'পদার্থবিজ্ঞান',c:'var(--blue)'},{k:'c',n:'রসায়ন',c:'var(--pink)'},{k:'m',n:'গণিত',c:'var(--yel)'},{k:'o',n:'অন্যান্য',c:'var(--ink)'}];
+// [বিষয়, শ্রেণি s=SSC h=HSC, নাম, সূত্র, প্রতীক] — ক্রম বদলানো যাবে না, id এর উপর নির্ভর করে
+const B=[
+['p','s','গতির প্রথম সমীকরণ','v = u + at','v = শেষ বেগ, u = আদিবেগ, a = সমত্বরণ, t = সময়'],
+['p','s','গতির দ্বিতীয় সমীকরণ','s = ut + ½at²','s = t সময়ে অতিক্রান্ত দূরত্ব/সরণ'],
+['p','s','গতির তৃতীয় সমীকরণ','v² = u² + 2as','সময় t না জানা থাকলে এটা কাজে লাগে'],
+['p','s','নিউটনের দ্বিতীয় সূত্র','F = ma','F = বল (N), m = ভর (kg), a = ত্বরণ (m s⁻²)'],
+['p','s','ভরবেগ','p = mv','একক kg m s⁻¹'],
+['p','s','কাজ','W = Fs cosθ','θ = বল ও সরণের মধ্যবর্তী কোণ; একক জুল (J)'],
+['p','s','ক্ষমতা','P = W / t','একক ওয়াট (W) = J s⁻¹'],
+['p','s','গতিশক্তি','Eₖ = ½mv²','m = ভর, v = বেগ'],
+['p','s','বিভবশক্তি','Eₚ = mgh','g = অভিকর্ষজ ত্বরণ ≈ 9.8 m s⁻², h = উচ্চতা'],
+['p','s','কর্মদক্ষতা','η = (লভ্য কার্যকর শক্তি / মোট প্রদত্ত শক্তি) × 100%','একে শতকরায় প্রকাশ করা হয়'],
+['p','s','নিউটনের মহাকর্ষ সূত্র','F = G m₁m₂ / d²','G = 6.673 × 10⁻¹¹ N m² kg⁻², d = দূরত্ব'],
+['p','s','অভিকর্ষজ ত্বরণ','g = GM / R²','M = পৃথিবীর ভর, R = পৃথিবীর ব্যাসার্ধ'],
+['p','s','সরল দোলকের দোলনকাল','T = 2π√(L / g)','L = কার্যকর দৈর্ঘ্য'],
+['p','s','ঘনত্ব','ρ = m / V','একক kg m⁻³'],
+['p','s','চাপ','P = F / A','একক প্যাসকেল (Pa) = N m⁻²'],
+['p','s','তরলের চাপ','P = hρg','h = গভীরতা, ρ = তরলের ঘনত্ব'],
+['p','s','তরঙ্গবেগ','v = fλ','f = কম্পাঙ্ক (Hz), λ = তরঙ্গদৈর্ঘ্য (m)'],
+['p','s','কম্পাঙ্ক ও পর্যায়কাল','f = 1 / T','T = পর্যায়কাল (s)'],
+['p','s','ওহমের সূত্র','V = IR','V = বিভব পার্থক্য (V), I = প্রবাহ (A), R = রোধ (Ω)'],
+['p','s','রোধ ও আপেক্ষিক রোধ','R = ρL / A','ρ = আপেক্ষিক রোধ (Ω m), L = দৈর্ঘ্য, A = প্রস্থচ্ছেদের ক্ষেত্রফল'],
+['p','s','তড়িৎ ক্ষমতা','P = VI = I²R = V² / R','একক ওয়াট (W)'],
+['p','s','তড়িৎ শক্তি','W = VIt','1 kWh = 3.6 × 10⁶ J'],
+['p','s','শ্রেণি সমবায়ে তুল্য রোধ','Rₛ = R₁ + R₂ + R₃','সব রোধে একই প্রবাহ'],
+['p','s','সমান্তরাল সমবায়ে তুল্য রোধ','1/Rₚ = 1/R₁ + 1/R₂ + 1/R₃','সব রোধে একই বিভব পার্থক্য'],
+['p','s','তাপের সূত্র','Q = mcΔθ','c = আপেক্ষিক তাপ (J kg⁻¹ K⁻¹), Δθ = তাপমাত্রার পরিবর্তন'],
+['p','s','স্নেলের সূত্র (প্রতিসরাঙ্ক)','μ = sin i / sin r','i = আপতন কোণ, r = প্রতিসরণ কোণ'],
+['p','s','লেন্সের সূত্র','1/u + 1/v = 1/f','u = বস্তুর দূরত্ব, v = বিম্বের দূরত্ব, f = ফোকাস দূরত্ব (বাস্তব ধনাত্মক রীতি)'],
+['p','s','রৈখিক বিবর্ধন','m = v / u','বিম্বের দূরত্ব ÷ বস্তুর দূরত্ব'],
+['p','s','লেন্সের ক্ষমতা','P = 1 / f','f মিটারে; একক ডায়অপ্টার (D)'],
+['p','s','ভর-শক্তি সম্পর্ক','E = mc²','c = আলোর বেগ = 3 × 10⁸ m s⁻¹'],
+['p','h','কুলম্বের সূত্র','F = (1 / 4πε₀) · q₁q₂ / r²','1/4πε₀ = 9 × 10⁹ N m² C⁻²'],
+['p','h','ধারকত্ব','C = Q / V','একক ফ্যারাড (F)'],
+['p','h','হুকের সূত্র','F = −kx','k = স্প্রিং ধ্রুবক, x = সরণ; ঋণ চিহ্ন মানে বল সরণের বিপরীতে'],
+['p','h','কেন্দ্রমুখী বল','F = mv² / r = mω²r','ω = কৌণিক বেগ, r = বৃত্তের ব্যাসার্ধ'],
+['p','h','ফোটনের শক্তি','E = hf','h = প্ল্যাঙ্ক ধ্রুবক = 6.63 × 10⁻³⁴ J s'],
+['p','h','মুক্তিবেগ','vₑ = √(2GM / R) = √(2gR)','পৃথিবীর জন্য প্রায় 11.2 km s⁻¹'],
+['p','h','টর্ক','τ = rF sinθ','r = ঘূর্ণন অক্ষ থেকে দূরত্ব'],
+['p','h','সরল ছন্দিত গতির পর্যায়কাল (স্প্রিং)','T = 2π√(m / k)','m = ভর, k = স্প্রিং ধ্রুবক'],
+['c','s','মোল সংখ্যা (ভর থেকে)','n = m / M','m = ভর (g), M = মোলার ভর (g mol⁻¹)'],
+['c','s','মোল সংখ্যা (কণা থেকে)','n = N / Nₐ','Nₐ = অ্যাভোগেড্রো সংখ্যা = 6.022 × 10²³'],
+['c','s','মোলারিটি','S = (W × 1000) / (M × V)','W = দ্রবের ভর (g), M = দ্রবের আণবিক ভর, V = দ্রবণের আয়তন (mL)'],
+['c','s','STP তে গ্যাসের মোলার আয়তন','1 mol গ্যাস = 22.4 L','STP = 0°C ও 1 atm চাপ'],
+['c','s','শতকরা সংযুতি','% = (মৌলের মোট ভর / যৌগের আণবিক ভর) × 100',''],
+['c','s','শেলে সর্বোচ্চ ইলেকট্রন','সর্বোচ্চ ইলেকট্রন = 2n²','n = শেল নম্বর (প্রধান কোয়ান্টাম সংখ্যা)'],
+['c','s','আপেক্ষিক পারমাণবিক ভর','Aᵣ = একটি পরমাণুর ভর / (¹²C পরমাণুর ভরের ¹⁄₁₂)','এককবিহীন'],
+['c','s','pH','pH = −log[H⁺]','[H⁺] = হাইড্রোজেন আয়নের মোলার ঘনমাত্রা'],
+['c','s','pH ও pOH সম্পর্ক','pH + pOH = 14','২৫°C তাপমাত্রায়'],
+['c','h','পানির আয়নিক গুণফল','K<sub>w</sub> = [H⁺][OH⁻] = 1.0 × 10⁻¹⁴','২৫°C তাপমাত্রায়'],
+['c','h','আদর্শ গ্যাস সমীকরণ','PV = nRT','R = 8.314 J mol⁻¹ K⁻¹, T কেলভিনে'],
+['c','h','বয়েলের সূত্র','P₁V₁ = P₂V₂','তাপমাত্রা স্থির'],
+['c','h','চার্লসের সূত্র','V₁ / T₁ = V₂ / T₂','চাপ স্থির, T কেলভিনে'],
+['c','h','গ্রাহামের ব্যাপন সূত্র','r₁ / r₂ = √(M₂ / M₁)','r = ব্যাপন হার, M = আণবিক ভর'],
+['c','h','আলোর বেগ ও কম্পাঙ্ক','c = νλ','ν = কম্পাঙ্ক, λ = তরঙ্গদৈর্ঘ্য'],
+['c','h','রিডবার্গ সমীকরণ','1/λ = R<sub>H</sub>(1/n₁² − 1/n₂²)','R<sub>H</sub> = 1.097 × 10⁷ m⁻¹, n₂ > n₁'],
+['c','h','ডি ব্রগলি সমীকরণ','λ = h / mv','h = প্ল্যাঙ্ক ধ্রুবক'],
+['c','h','গিবস মুক্ত শক্তি','ΔG = ΔH − TΔS','ΔG ঋণাত্মক হলে বিক্রিয়া স্বতঃস্ফূর্ত'],
+['c','h','K<sub>p</sub> ও K<sub>c</sub> সম্পর্ক','K<sub>p</sub> = K<sub>c</sub>(RT)<sup>Δn</sup>','Δn = গ্যাসীয় উৎপাদের মোল − বিক্রিয়কের মোল'],
+['c','h','ফ্যারাডের প্রথম সূত্র','W = ZIt','Z = তড়িৎ রাসায়নিক তুল্যাঙ্ক, I = প্রবাহ, t = সময়'],
+['c','h','নার্নস্ট সমীকরণ','E = E° − (0.0591 / n) log Q','২৫°C তাপমাত্রায়, n = স্থানান্তরিত ইলেকট্রন সংখ্যা'],
+['c','h','প্রথম ক্রম বিক্রিয়ার অর্ধায়ু','t<sub>½</sub> = 0.693 / k','k = হার ধ্রুবক; প্রাথমিক ঘনমাত্রার উপর নির্ভর করে না'],
+['m','s','বর্গ (যোগ)','(a + b)² = a² + 2ab + b²',''],
+['m','s','বর্গ (বিয়োগ)','(a − b)² = a² − 2ab + b²',''],
+['m','s','বর্গের অন্তর','a² − b² = (a + b)(a − b)',''],
+['m','s','ঘন (যোগ)','(a + b)³ = a³ + 3a²b + 3ab² + b³','= a³ + b³ + 3ab(a + b)'],
+['m','s','দুই ঘনের যোগফল','a³ + b³ = (a + b)(a² − ab + b²)',''],
+['m','s','দুই ঘনের অন্তর','a³ − b³ = (a − b)(a² + ab + b²)',''],
+['m','s','দ্বিঘাত সমীকরণের মূল','x = (−b ± √(b² − 4ac)) / 2a','ax² + bx + c = 0 এর জন্য; b² − 4ac = নিশ্চায়ক'],
+['m','s','পিথাগোরাসের উপপাদ্য','c² = a² + b²','c = অতিভুজ'],
+['m','s','ত্রিকোণমিতি অভেদ ১','sin²θ + cos²θ = 1',''],
+['m','s','ত্রিকোণমিতি অভেদ ২','sec²θ − tan²θ = 1',''],
+['m','s','ত্রিকোণমিতি অভেদ ৩','cosec²θ − cot²θ = 1',''],
+['m','s','বৃত্তের ক্ষেত্রফল ও পরিধি','A = πr², পরিধি = 2πr',''],
+['m','s','গোলকের আয়তন ও পৃষ্ঠ','V = ⁴⁄₃πr³, পৃষ্ঠ = 4πr²',''],
+['m','s','সিলিন্ডারের আয়তন','V = πr²h','বক্রতলের ক্ষেত্রফল = 2πrh'],
+['m','s','কোণকের আয়তন','V = ⅓πr²h','বক্রতল = πrl, l = হেলানো উচ্চতা'],
+['m','s','হেরনের সূত্র','A = √(s(s − a)(s − b)(s − c))','s = (a + b + c) / 2 = অর্ধপরিসীমা'],
+['m','s','দুই বিন্দুর দূরত্ব','d = √((x₂ − x₁)² + (y₂ − y₁)²)',''],
+['m','s','সরলরেখার ঢাল','m = (y₂ − y₁) / (x₂ − x₁)',''],
+['m','s','সমান্তর ধারার n-তম পদ','tₙ = a + (n − 1)d','a = প্রথম পদ, d = সাধারণ অন্তর'],
+['m','s','সমান্তর ধারার সমষ্টি','Sₙ = (n/2){2a + (n − 1)d}',''],
+['m','s','গুণোত্তর ধারার n-তম পদ','tₙ = arⁿ⁻¹','r = সাধারণ অনুপাত'],
+['m','s','গুণোত্তর ধারার সমষ্টি','Sₙ = a(rⁿ − 1) / (r − 1)','r > 1 হলে; r &lt; 1 হলে a(1 − rⁿ)/(1 − r)'],
+['m','s','লগারিদম: গুণ','logₐ(MN) = logₐM + logₐN',''],
+['m','s','লগারিদম: ভাগ','logₐ(M/N) = logₐM − logₐN',''],
+['m','s','লগারিদম: ঘাত','logₐ(Mʳ) = r logₐM',''],
+['m','h','sin(A + B)','sin(A + B) = sinA cosB + cosA sinB',''],
+['m','h','cos(A + B)','cos(A + B) = cosA cosB − sinA sinB',''],
+['m','h','sin 2A','sin2A = 2 sinA cosA',''],
+['m','h','cos 2A','cos2A = cos²A − sin²A = 1 − 2sin²A = 2cos²A − 1',''],
+['m','h','বিন্যাস','ⁿPᵣ = n! / (n − r)!',''],
+['m','h','সমাবেশ','ⁿCᵣ = n! / (r!(n − r)!)',''],
+['m','h','সরলরেখার সমীকরণ','y = mx + c','m = ঢাল, c = y-অক্ষের ছেদক'],
+['m','h','বৃত্তের সমীকরণ','(x − h)² + (y − k)² = r²','(h, k) = কেন্দ্র, r = ব্যাসার্ধ'],
+['m','h','xⁿ এর অন্তরজ','d/dx (xⁿ) = nxⁿ⁻¹',''],
+['m','h','sin x এর অন্তরজ','d/dx (sin x) = cos x','d/dx (cos x) = −sin x'],
+['m','h','eˣ এর অন্তরজ','d/dx (eˣ) = eˣ','d/dx (ln x) = 1/x'],
+['m','h','xⁿ এর যোগজ','∫xⁿ dx = xⁿ⁺¹ / (n + 1) + c','n ≠ −1'],
+['m','h','1/x এর যোগজ','∫(1/x) dx = ln|x| + c','']
+];
+// পদার্থবিজ্ঞান: [উদাহরণ প্রশ্ন, উদাহরণ সমাধান, অনুশীলন প্রশ্ন, উত্তর, একক, অনুশীলন সমাধান, কেন-প্রশ্ন, কেন-উত্তর] — B এর একই index
+const P=[
+['একটি গাড়ি 5 m/s বেগে চলা অবস্থায় 2 m/s² সমত্বরণে 4 s চলল। শেষ বেগ কত?','v = u + at = 5 + 2 × 4 = 13 m/s','একটি বস্তু স্থির অবস্থা থেকে 3 m/s² সমত্বরণে চলতে শুরু করল। 6 s পরে এর বেগ কত?',18,'m/s','স্থির অবস্থা থেকে, তাই u = 0। v = 0 + 3 × 6 = 18 m/s','u = 0 হলে সূত্রটা কেমন হয়, আর এর মানে কী?','v = at। স্থির অবস্থা থেকে শুরু হলে শেষ বেগ শুধু ত্বরণ আর সময়ের গুণফল।'],
+['u = 2 m/s, a = 4 m/s², t = 3 s হলে সরণ কত?','s = ut + ½at² = 2 × 3 + ½ × 4 × 3² = 6 + 18 = 24 m','একটি বস্তু স্থির অবস্থা থেকে 2 m/s² সমত্বরণে 5 s চলল। কত দূরত্ব অতিক্রম করল?',25,'m','u = 0, তাই s = ½ × 2 × 5² = 25 m','সূত্রের প্রতিটি পদের একক মিটার হয় কিনা মিলিয়ে দেখো।','ut এর একক (m/s)(s) = m, আর ½at² এর একক (m/s²)(s²) = m। দুই পদই মিটার, তাই সূত্রটা মাত্রার দিক থেকে ঠিক।'],
+['u = 10 m/s, a = 2 m/s², s = 24 m হলে শেষ বেগ কত?','v² = u² + 2as = 100 + 2 × 2 × 24 = 196, তাই v = 14 m/s','20 m/s বেগে চলা একটি গাড়িতে ব্রেক কষায় 5 m/s² মন্দন হলো। থামার আগে গাড়িটি কত দূর যাবে?',40,'m','থামলে v = 0, মন্দন তাই a = −5। 0 = 20² − 2 × 5 × s, তাই s = 400 / 10 = 40 m','কোন রাশিটা জানা না থাকলে এই সূত্রটা সবচেয়ে কাজে লাগে?','সময় t। এই সূত্রে t নেই।'],
+['5 kg ভরের একটি বস্তুতে 4 m/s² ত্বরণ সৃষ্টি করতে কত বল লাগবে?','F = ma = 5 × 4 = 20 N','2000 kg ভরের একটি গাড়িতে 6000 N বল প্রয়োগ করা হলো। ত্বরণ কত?',3,'m/s²','a = F / m = 6000 / 2000 = 3 m/s²','1 N বল বলতে কী বোঝায়?','যে বল 1 kg ভরের বস্তুতে 1 m/s² ত্বরণ সৃষ্টি করে।'],
+['0.5 kg ভরের একটি বল 10 m/s বেগে চলছে। ভরবেগ কত?','p = mv = 0.5 × 10 = 5 kg m/s','1500 kg ভরের একটি গাড়ির ভরবেগ 30000 kg m/s। গাড়িটির বেগ কত?',20,'m/s','v = p / m = 30000 / 1500 = 20 m/s','ভরবেগ ভেক্টর রাশি না স্কেলার? কেন?','ভেক্টর। বেগ ভেক্টর, আর ভর ধনাত্মক স্কেলার, তাই ভরবেগের দিক বেগের দিকেই।'],
+['20 N বল প্রয়োগ করে একটি বাক্সকে বলের দিকেই 5 m সরানো হলো। কৃতকাজ কত?','বল আর সরণ একই দিকে, তাই θ = 0°, cos 0° = 1। W = 20 × 5 × 1 = 100 J','একটি ট্রলিকে 50 N বলে টানা হচ্ছে, বলের দিক অনুভূমিকের সাথে 60° কোণে। ট্রলিটি অনুভূমিকভাবে 10 m সরলে কৃতকাজ কত?',250,'J','W = Fs cosθ = 50 × 10 × cos 60° = 500 × 0.5 = 250 J','বল আর সরণ পরস্পর লম্ব হলে কাজ কত? একটা উদাহরণ দাও।','cos 90° = 0, তাই কাজ শূন্য। যেমন বৃত্তাকার পথে ঘোরা বস্তুর উপর কেন্দ্রমুখী বল কোনো কাজ করে না।'],
+['একটি মোটর 10 s এ 5000 J কাজ করে। মোটরটির ক্ষমতা কত?','P = W / t = 5000 / 10 = 500 W','50 kg ভরের একজন মানুষ 10 s এ 6 m উঁচু সিঁড়ি বেয়ে উঠলেন। তার ক্ষমতা কত? (g = 9.8 m/s²)',294,'W','কাজ W = mgh = 50 × 9.8 × 6 = 2940 J। ক্ষমতা P = 2940 / 10 = 294 W','1 অশ্বক্ষমতা কত ওয়াট?','1 hp = 746 W।'],
+['2 kg ভরের একটি বস্তু 3 m/s বেগে চলছে। গতিশক্তি কত?','Eₖ = ½mv² = ½ × 2 × 3² = 9 J','1000 kg ভরের একটি গাড়ি 20 m/s বেগে চলছে। গাড়িটির গতিশক্তি কত?',200000,'J','Eₖ = ½ × 1000 × 20² = 500 × 400 = 200000 J = 2 × 10⁵ J','বেগ দ্বিগুণ হলে গতিশক্তি কত গুণ হবে?','Eₖ ∝ v², তাই ৪ গুণ। এজন্য দ্রুতগতির দুর্ঘটনা অনেক বেশি ভয়াবহ।'],
+['2 kg ভরের একটি বস্তু ভূমি থেকে 10 m উচ্চতায় আছে। বিভবশক্তি কত? (g = 9.8 m/s²)','Eₚ = mgh = 2 × 9.8 × 10 = 196 J','5 kg ভরের একটি বস্তুকে কত উচ্চতায় তুললে এর বিভবশক্তি 490 J হবে? (g = 9.8 m/s²)',10,'m','h = Eₚ / (mg) = 490 / (5 × 9.8) = 490 / 49 = 10 m','বস্তুটি নিচে পড়ার সময় বিভবশক্তি কোথায় যায়?','গতিশক্তিতে রূপান্তরিত হয়। বায়ুর বাধা উপেক্ষা করলে মোট যান্ত্রিক শক্তি স্থির থাকে।'],
+['একটি মোটরকে 1000 J শক্তি দিলে 800 J কার্যকর কাজ পাওয়া যায়। কর্মদক্ষতা কত?','η = (800 / 1000) × 100% = 80%','একটি পাম্পের কর্মদক্ষতা 75%। একে 2000 J শক্তি দিলে কত জুল কার্যকর কাজ পাওয়া যাবে?',1500,'J','লভ্য কাজ = 0.75 × 2000 = 1500 J','কোনো বাস্তব যন্ত্রের কর্মদক্ষতা 100% হয় না কেন?','ঘর্ষণ, তাপ, শব্দ ইত্যাদির মাধ্যমে কিছু শক্তি সবসময় অপচয় হয়।'],
+['100 kg ভরের দুটি বস্তু 1 m দূরে আছে। এদের মধ্যে মহাকর্ষ বল কত? (G = 6.67 × 10⁻¹¹ N m² kg⁻²)','F = G m₁m₂ / d² = 6.67 × 10⁻¹¹ × 100 × 100 / 1² = 6.67 × 10⁻⁷ N','50 kg ও 60 kg ভরের দুটি বস্তু 2 m দূরে আছে। এদের মধ্যে আকর্ষণ বল কত? (G = 6.67 × 10⁻¹¹ N m² kg⁻²)',5.0025e-8,'N','F = 6.67 × 10⁻¹¹ × 50 × 60 / 2² = 6.67 × 10⁻¹¹ × 750 ≈ 5.0 × 10⁻⁸ N','দূরত্ব দ্বিগুণ করলে মহাকর্ষ বল কত হবে?','F ∝ 1/d², তাই আগের এক-চতুর্থাংশ।'],
+['কোনো গ্রহের ভর পৃথিবীর দ্বিগুণ কিন্তু ব্যাসার্ধ সমান। সেখানে g কত? (পৃথিবীতে g = 9.8 m/s²)','g ∝ M (R একই), তাই g = 2 × 9.8 = 19.6 m/s²','একটি গ্রহের ভর 6 × 10²⁴ kg এবং ব্যাসার্ধ 6.4 × 10⁶ m। পৃষ্ঠে অভিকর্ষজ ত্বরণ কত? (G = 6.67 × 10⁻¹¹ N m² kg⁻²)',9.77,'m/s²','g = GM / R² = (6.67 × 10⁻¹¹ × 6 × 10²⁴) / (6.4 × 10⁶)² = 4.0 × 10¹⁴ / 4.096 × 10¹³ ≈ 9.77 m/s²','g কি পড়ন্ত বস্তুর ভরের উপর নির্ভর করে?','না। g = GM/R² সূত্রে বস্তুর নিজের ভর নেই, আছে শুধু গ্রহের ভর আর ব্যাসার্ধ।'],
+['একটি সরল দোলকের কার্যকর দৈর্ঘ্য 1 m। দোলনকাল কত? (g = 9.8 m/s²)','T = 2π√(1 / 9.8) = 2π × 0.319 ≈ 2.01 s','একটি সরল দোলকের কার্যকর দৈর্ঘ্য 2.45 m। দোলনকাল কত? (g = 9.8 m/s²)',3.1416,'s','T = 2π√(2.45 / 9.8) = 2π√0.25 = 2π × 0.5 = π ≈ 3.14 s','দৈর্ঘ্য ৪ গুণ করলে দোলনকাল কত গুণ হবে?','T ∝ √L, তাই ২ গুণ।'],
+['500 g ভরের একটি বস্তুর আয়তন 250 cm³। ঘনত্ব কত?','ρ = m / V = 500 / 250 = 2 g/cm³ = 2000 kg/m³','একটি ধাতব খণ্ডের ভর 2.7 kg এবং আয়তন 0.001 m³। এর ঘনত্ব কত?',2700,'kg/m³','ρ = 2.7 / 0.001 = 2700 kg/m³ (এটা অ্যালুমিনিয়ামের ঘনত্ব)','1 g/cm³ সমান কত kg/m³?','1000 kg/m³।'],
+['0.5 m² ক্ষেত্রফলের উপর লম্বভাবে 100 N বল প্রয়োগ করা হলো। চাপ কত?','P = F / A = 100 / 0.5 = 200 Pa','60 kg ভরের একজন মানুষ দাঁড়িয়ে আছেন, দুই পায়ের মোট ক্ষেত্রফল 0.04 m²। মেঝেতে চাপ কত? (g = 9.8 m/s²)',14700,'Pa','ওজন F = mg = 60 × 9.8 = 588 N। P = 588 / 0.04 = 14700 Pa','সুঁইয়ের মাথা সরু করা হয় কেন?','A কম হলে একই বলে চাপ বেশি হয়, তাই সহজে ঢোকে।'],
+['পানির 10 m গভীরে পানির চাপ কত? (ρ = 1000 kg/m³, g = 9.8 m/s²)','P = hρg = 10 × 1000 × 9.8 = 98000 Pa','একটি পুকুরের 5 m গভীরে পানির চাপ কত? (ρ = 1000 kg/m³, g = 9.8 m/s²)',49000,'Pa','P = 5 × 1000 × 9.8 = 49000 Pa','বাঁধের নিচের দিক বেশি মোটা করা হয় কেন?','গভীরতা বাড়লে চাপ বাড়ে (P ∝ h), তাই নিচের অংশকে বেশি চাপ সইতে হয়।'],
+['একটি শব্দের কম্পাঙ্ক 256 Hz এবং তরঙ্গদৈর্ঘ্য 1.3 m। শব্দের বেগ কত?','v = fλ = 256 × 1.3 = 332.8 m/s','বায়ুতে শব্দের বেগ 340 m/s। 170 Hz কম্পাঙ্কের শব্দের তরঙ্গদৈর্ঘ্য কত?',2,'m','λ = v / f = 340 / 170 = 2 m','এক মাধ্যম থেকে অন্য মাধ্যমে গেলে বেগ, কম্পাঙ্ক আর তরঙ্গদৈর্ঘ্যের মধ্যে কোনটা বদলায় না?','কম্পাঙ্ক। এটা উৎসের উপর নির্ভর করে, মাধ্যমের উপর নয়।'],
+['একটি কম্পনের পর্যায়কাল 0.02 s। কম্পাঙ্ক কত?','f = 1 / T = 1 / 0.02 = 50 Hz','একটি দোলক 10 s এ 25 বার পূর্ণ দোলন দেয়। এর পর্যায়কাল কত?',0.4,'s','প্রতি দোলনে সময় T = 10 / 25 = 0.4 s (বা f = 2.5 Hz, T = 1/f = 0.4 s)','বাংলাদেশে বিদ্যুতের কম্পাঙ্ক 50 Hz। পর্যায়কাল কত?','T = 1 / 50 = 0.02 s।'],
+['একটি 12 V ব্যাটারি 4 Ω রোধের সাথে যুক্ত। প্রবাহ কত?','I = V / R = 12 / 4 = 3 A','একটি বাতির মধ্য দিয়ে 0.5 A প্রবাহ চলছে এবং দুই প্রান্তের বিভব পার্থক্য 220 V। বাতিটির রোধ কত?',440,'Ω','R = V / I = 220 / 0.5 = 440 Ω','ওহমের সূত্র কোন শর্তে খাটে?','তাপমাত্রা ও অন্যান্য ভৌত অবস্থা স্থির থাকলে।'],
+['একটি তারের ρ = 1.7 × 10⁻⁸ Ω m, দৈর্ঘ্য 100 m, প্রস্থচ্ছেদ 1 × 10⁻⁶ m²। রোধ কত?','R = ρL / A = 1.7 × 10⁻⁸ × 100 / 10⁻⁶ = 1.7 Ω','একটি তারের দৈর্ঘ্য 2 m, প্রস্থচ্ছেদের ক্ষেত্রফল 2 × 10⁻⁷ m² এবং আপেক্ষিক রোধ 5 × 10⁻⁷ Ω m। তারটির রোধ কত?',5,'Ω','R = 5 × 10⁻⁷ × 2 / (2 × 10⁻⁷) = 5 Ω','তারের দৈর্ঘ্য দ্বিগুণ আর ব্যাসার্ধ দ্বিগুণ করলে রোধ কত হবে?','দৈর্ঘ্য দ্বিগুণে R দ্বিগুণ। ব্যাসার্ধ দ্বিগুণে A ৪ গুণ, তাই R এক-চতুর্থাংশ। সব মিলিয়ে আগের অর্ধেক।'],
+['220 V বিভবে 0.5 A প্রবাহ চললে ক্ষমতা কত?','P = VI = 220 × 0.5 = 110 W','একটি 1100 W এর ইস্ত্রি 220 V লাইনে চলে। এটি কত প্রবাহ নেয়?',5,'A','I = P / V = 1100 / 220 = 5 A','রোধ একই রেখে প্রবাহ দ্বিগুণ করলে ক্ষমতা কত গুণ হবে?','P = I²R, তাই ৪ গুণ।'],
+['একটি 100 W এর বাতি দিনে 5 ঘণ্টা জ্বলে। দিনে কত kWh শক্তি খরচ হয়?','W = Pt = 0.1 kW × 5 h = 0.5 kWh','একটি 2000 W এর হিটার প্রতিদিন 3 ঘণ্টা চলে। 30 দিনে কত ইউনিট (kWh) বিদ্যুৎ খরচ হবে?',180,'kWh','W = 2 kW × 3 h × 30 = 180 kWh','বিদ্যুৎ বিলের 1 ইউনিট বলতে কী বোঝায়?','1 kWh, অর্থাৎ 1000 W ক্ষমতার যন্ত্র 1 ঘণ্টা চললে যে শক্তি খরচ হয় = 3.6 × 10⁶ J।'],
+['2 Ω, 3 Ω ও 5 Ω রোধ শ্রেণিতে যুক্ত। তুল্য রোধ কত?','Rₛ = 2 + 3 + 5 = 10 Ω','4 Ω, 6 Ω ও 10 Ω রোধ শ্রেণিতে যুক্ত করে 40 V উৎসের সাথে লাগানো হলো। বর্তনীর প্রবাহ কত?',2,'A','Rₛ = 4 + 6 + 10 = 20 Ω। I = V / Rₛ = 40 / 20 = 2 A','শ্রেণি সমবায়ে তুল্য রোধ সবচেয়ে বড় রোধটির চেয়ে বড় না ছোট?','বড়, কারণ সব রোধ যোগ হয়।'],
+['3 Ω ও 6 Ω রোধ সমান্তরালে যুক্ত। তুল্য রোধ কত?','1/Rₚ = 1/3 + 1/6 = 2/6 + 1/6 = 1/2, তাই Rₚ = 2 Ω','4 Ω, 6 Ω ও 12 Ω রোধ সমান্তরালে যুক্ত। তুল্য রোধ কত?',2,'Ω','1/Rₚ = 1/4 + 1/6 + 1/12 = 3/12 + 2/12 + 1/12 = 6/12, তাই Rₚ = 2 Ω','বাসাবাড়ির বাতি-পাখা সমান্তরালে লাগানো হয় কেন?','প্রতিটা যন্ত্র পুরো বিভব পায়, আর একটা নষ্ট হলেও বাকিগুলো চলতে থাকে।'],
+['2 kg পানির তাপমাত্রা 10°C বাড়াতে কত তাপ লাগবে? (c = 4200 J kg⁻¹ K⁻¹)','Q = mcΔθ = 2 × 4200 × 10 = 84000 J','0.5 kg পানিকে 20°C থেকে 100°C এ তুলতে কত তাপ লাগবে? (c = 4200 J kg⁻¹ K⁻¹)',168000,'J','Δθ = 100 − 20 = 80°C। Q = 0.5 × 4200 × 80 = 168000 J','সমুদ্রের কাছের এলাকার আবহাওয়া মৃদু থাকে কেন?','পানির আপেক্ষিক তাপ অনেক বেশি, তাই পানি ধীরে গরম আর ধীরে ঠান্ডা হয়।'],
+['আলোর আপতন কোণ 60° এবং প্রতিসরণ কোণ 30°। প্রতিসরাঙ্ক কত?','μ = sin 60° / sin 30° = 0.866 / 0.5 ≈ 1.73','আলো বায়ু থেকে কাচে (μ = 1.5) 30° কোণে আপতিত হলো। প্রতিসরণ কোণের sine, অর্থাৎ sin r এর মান কত?',0.3333,'','sin r = sin 30° / μ = 0.5 / 1.5 ≈ 0.333, তাই r ≈ 19.5°','আলো ঘন মাধ্যমে ঢুকলে অভিলম্বের দিকে বেঁকে যায় কেন?','ঘন মাধ্যমে আলোর বেগ কমে যায়, তাই μ এর মান 1 এর বেশি আর প্রতিসরণ কোণ আপতন কোণের চেয়ে ছোট হয়।'],
+['20 cm ফোকাস দূরত্বের উত্তল লেন্স থেকে 30 cm দূরে বস্তু। বিম্ব কোথায় হবে?','1/v = 1/f − 1/u = 1/20 − 1/30 = 1/60, তাই v = 60 cm','15 cm ফোকাস দূরত্বের একটি উত্তল লেন্স থেকে 20 cm দূরে একটি বস্তু রাখা হলো। বিম্ব লেন্স থেকে কত দূরে গঠিত হবে?',60,'cm','1/v = 1/15 − 1/20 = 4/60 − 3/60 = 1/60, তাই v = 60 cm (বাস্তব বিম্ব)','বস্তু ঠিক ফোকাসে (u = f) রাখলে বিম্ব কোথায় হয়?','1/v = 0, অর্থাৎ বিম্ব অসীমে গঠিত হয়।'],
+['বস্তুর দূরত্ব 30 cm, বিম্বের দূরত্ব 60 cm। বিবর্ধন কত?','m = v / u = 60 / 30 = 2','একটি বস্তু লেন্স থেকে 10 cm দূরে এবং বিম্ব 40 cm দূরে গঠিত হয়েছে। বিবর্ধন কত?',4,'','m = v / u = 40 / 10 = 4','বিবর্ধনের মান 1 এর বেশি হলে কী বোঝায়?','বিম্ব বস্তুর চেয়ে বড়।'],
+['একটি লেন্সের ফোকাস দূরত্ব 0.5 m। ক্ষমতা কত?','P = 1 / f = 1 / 0.5 = 2 D','একটি লেন্সের ক্ষমতা −2.5 D। এর ফোকাস দূরত্ব কত সেন্টিমিটার?',-40,'cm','f = 1 / P = 1 / (−2.5) = −0.4 m = −40 cm (অবতল লেন্স)','লেন্সের ক্ষমতা ঋণাত্মক হলে সেটা কোন ধরনের লেন্স?','অবতল বা অপসারী লেন্স।'],
+['1 g ভর সম্পূর্ণ শক্তিতে রূপান্তরিত হলে কত শক্তি পাওয়া যাবে? (c = 3 × 10⁸ m/s)','E = mc² = 0.001 × (3 × 10⁸)² = 0.001 × 9 × 10¹⁶ = 9 × 10¹³ J','2 kg ভর সম্পূর্ণ শক্তিতে রূপান্তরিত হলে কত জুল শক্তি পাওয়া যাবে? (c = 3 × 10⁸ m/s)',1.8e17,'J','E = 2 × (3 × 10⁸)² = 2 × 9 × 10¹⁶ = 1.8 × 10¹⁷ J','সামান্য ভর থেকে এত বিপুল শক্তি আসে কেন?','c² অনেক বড় সংখ্যা, 9 × 10¹⁶ m²/s²।'],
+['দুটি 1 μC আধান পরস্পর থেকে 0.1 m দূরে আছে। এদের মধ্যে বল কত? (1/4πε₀ = 9 × 10⁹)','F = 9 × 10⁹ × 10⁻⁶ × 10⁻⁶ / (0.1)² = 9 × 10⁻³ / 0.01 = 0.9 N','2 × 10⁻⁶ C ও 3 × 10⁻⁶ C আধান দুটি 0.3 m দূরে আছে। এদের মধ্যে বল কত? (1/4πε₀ = 9 × 10⁹ N m² C⁻²)',0.6,'N','F = 9 × 10⁹ × 6 × 10⁻¹² / 0.09 = 0.054 / 0.09 = 0.6 N','দুটি আধান বিপরীত চিহ্নের হলে F ঋণাত্মক আসে। এর মানে কী?','বলটা আকর্ষণধর্মী।'],
+['একটি ধারককে 10 V বিভবে চার্জ করলে 2 × 10⁻⁵ C আধান জমা হয়। ধারকত্ব কত?','C = Q / V = 2 × 10⁻⁵ / 10 = 2 × 10⁻⁶ F = 2 μF','একটি 5 μF ধারককে 100 V বিভবে চার্জ করলে কত আধান জমা হবে?',5e-4,'C','Q = CV = 5 × 10⁻⁶ × 100 = 5 × 10⁻⁴ C','1 F কত বড় একক?','অনেক বড়, তাই বাস্তবে μF, nF, pF বেশি ব্যবহৃত হয়।'],
+['200 N/m ধ্রুবকের একটি স্প্রিংকে 0.05 m টানা হলো। প্রত্যয়নী বলের মান কত?','|F| = kx = 200 × 0.05 = 10 N (দিক টানের বিপরীতে)','একটি স্প্রিংয়ে 4 N বল প্রয়োগ করলে 0.02 m প্রসারণ হয়। স্প্রিং ধ্রুবক কত?',200,'N/m','k = F / x = 4 / 0.02 = 200 N/m','সূত্রে ঋণ চিহ্ন কী বোঝায়?','প্রত্যয়নী বল সবসময় সরণের বিপরীত দিকে, অর্থাৎ সাম্যাবস্থার দিকে কাজ করে।'],
+['0.5 kg ভরের একটি বস্তু 2 m ব্যাসার্ধের বৃত্তপথে 4 m/s বেগে ঘুরছে। কেন্দ্রমুখী বল কত?','F = mv² / r = 0.5 × 4² / 2 = 0.5 × 16 / 2 = 4 N','1000 kg ভরের একটি গাড়ি 50 m ব্যাসার্ধের বাঁকে 10 m/s বেগে ঘুরছে। প্রয়োজনীয় কেন্দ্রমুখী বল কত?',2000,'N','F = 1000 × 10² / 50 = 100000 / 50 = 2000 N','বেগ দ্বিগুণ হলে কেন্দ্রমুখী বল কত গুণ লাগবে?','F ∝ v², তাই ৪ গুণ। এজন্য বাঁকে গতি কমাতে হয়।'],
+['5 × 10¹⁴ Hz কম্পাঙ্কের ফোটনের শক্তি কত? (h = 6.63 × 10⁻³⁴ J s)','E = hf = 6.63 × 10⁻³⁴ × 5 × 10¹⁴ = 3.315 × 10⁻¹⁹ J','6 × 10¹⁴ Hz কম্পাঙ্কের আলোর একটি ফোটনের শক্তি কত? (h = 6.63 × 10⁻³⁴ J s)',3.978e-19,'J','E = 6.63 × 10⁻³⁴ × 6 × 10¹⁴ = 3.978 × 10⁻¹⁹ J','নীল আলোর ফোটনের শক্তি লাল আলোর চেয়ে বেশি কেন?','নীল আলোর কম্পাঙ্ক বেশি, আর E ∝ f।'],
+['পৃথিবীতে g = 9.8 m/s² এবং R = 6.4 × 10⁶ m। মুক্তিবেগ কত?','vₑ = √(2gR) = √(2 × 9.8 × 6.4 × 10⁶) = √(1.2544 × 10⁸) ≈ 11200 m/s = 11.2 km/s','একটি গ্রহে g = 4 m/s² এবং ব্যাসার্ধ R = 2 × 10⁶ m। মুক্তিবেগ কত?',4000,'m/s','vₑ = √(2 × 4 × 2 × 10⁶) = √(1.6 × 10⁷) = 4000 m/s','মুক্তিবেগ কি নিক্ষিপ্ত বস্তুর ভরের উপর নির্ভর করে?','না। সূত্রে শুধু গ্রহের ভর (বা g) আর ব্যাসার্ধ আছে।'],
+['দরজার কব্জা থেকে 0.8 m দূরে দরজার তলের লম্বভাবে 10 N বল দেওয়া হলো। টর্ক কত?','τ = rF sinθ = 0.8 × 10 × sin 90° = 8 N m','একটি রেঞ্চের হাতল 0.25 m লম্বা। প্রান্তে লম্বভাবে 40 N বল দেওয়া হলো। টর্ক কত?',10,'N m','τ = 0.25 × 40 × sin 90° = 10 N m','দরজার হাতল কব্জা থেকে দূরে লাগানো হয় কেন?','r বেশি হলে কম বলেই বেশি টর্ক পাওয়া যায়, তাই খুলতে সহজ।'],
+['0.1 kg ভর 10 N/m ধ্রুবকের স্প্রিংয়ে দুলছে। পর্যায়কাল কত?','T = 2π√(m / k) = 2π√(0.01) = 2π × 0.1 ≈ 0.628 s','0.4 kg ভরের একটি বস্তু 40 N/m ধ্রুবকের স্প্রিংয়ে দুলছে। পর্যায়কাল কত?',0.6283,'s','T = 2π√(0.4 / 40) = 2π√0.01 = 2π × 0.1 ≈ 0.628 s','এই পর্যায়কাল কি g এর উপর নির্ভর করে?','না। তাই চাঁদে নিলেও স্প্রিং-ভর ব্যবস্থার পর্যায়কাল একই থাকে, কিন্তু সরল দোলকেরটা বদলায়।']
+];
+const I=[0,1,3,7,14,30],K='sutro-v1',bn=x=>String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=h=>h.replace(/<[^>]+>/g,'');
+const now=new Date(),T=Math.round(new Date(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+const dkey=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
+const dnum=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+let D={cards:{},custom:[],day:T,intro:0,lim:10,sub:'',lvl:'',qh:[],pr:{},exam:dkey(T+180)};
+try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s)D=Object.assign(D,s)}catch(e){}
+if(!D.pr)D.pr={};if(!D.exam)D.exam=dkey(T+180);
+if(D.day!==T){D.day=T;D.intro=0}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const ALL=B.map((b,i)=>({id:'b'+i,s:b[0],l:b[1],n:b[2],f:b[3],v:b[4],p:P[i]?{eq:P[i][0],es:P[i][1],pq:P[i][2],a:P[i][3],u:P[i][4],ps:P[i][5],yq:P[i][6],ya:P[i][7]}:null}));
+const all=()=>ALL.concat(D.custom.map(c=>({id:c.id,s:c.s,l:'',n:esc(c.n),f:esc(c.f),v:esc(c.v||''),cu:1})));
+const okL=c=>!D.lvl||!c.l||c.l===D.lvl;
+const flt=()=>all().filter(c=>(!D.sub||c.s===D.sub)&&okL(c));
+const sc=k=>SUB.find(s=>s.k===k);
+const $=id=>document.getElementById(id);
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function cloze(f){const parts=f.split(' = ');if(parts.length<2)return half(f);
+  const lhs=parts[0],t=parts.slice(1).join(' = ').split(' ');const idx=t.map((x,i)=>/[\p{L}\p{N}]/u.test(strip(x))?i:-1).filter(i=>i>=0);
+  if(idx.length>=2)t[idx[idx.length-1]]='▢▢';else{const i=idx[0]??t.length-1;t[i]=half(t[i])}return lhs+' = '+t.join(' ')}
+function half(x){const c=Array.from(strip(x));return c.slice(0,Math.ceil(c.length/2)).join('')+'▢▢'}
+
+/* রিভিশন */
+let Q=[],ph='front',conf='',undo=null,toast='';
+function build(){const f=flt(),due=f.filter(c=>D.cards[c.id]&&D.cards[c.id].due<=T).sort((a,b)=>D.cards[a.id].due-D.cards[b.id].due);
+  const nw=f.filter(c=>!D.cards[c.id]).slice(0,Math.max(0,D.lim-D.intro));Q=due.concat(nw);ph='front';conf=''}
+function stats(){const a=all(),ex=dnum(D.exam)-T;
+  $('exDays').textContent=ex>=0?bn(ex):'শেষ';$('exDate').value=D.exam;
+  $('dueN').textContent=bn(Q.length);$('masN').textContent=bn(a.filter(c=>(D.cards[c.id]||{}).l===5).length)+'/'+bn(a.length);
+  const cnt=[0,0,0,0,0,0];flt().forEach(c=>{const s=D.cards[c.id];if(!s)cnt[0]++;else cnt[Math.max(1,s.l)]++});
+  const mx=Math.max(1,...cnt),lb=['নতুন','১ দিন','৩ দিন','৭ দিন','১৪ দিন','৩০ দিন'];
+  const h=cnt.map((n,i)=>`<div class="step"><div style="height:${Math.max(14,22+i*12+n/mx*30)}%">${bn(n)}</div><span>${lb[i]}</span></div>`).join('');
+  $('lad1').innerHTML=h;$('lad2').innerHTML=h}
+function tagH(c){const s=sc(c.s);return `<div class="tag" style="color:${s.c}"><span>${s.n}</span>${c.l?`<span>${c.l==='s'?'SSC-র মৌলিক':'HSC'}</span>`:''}${c.cu?'<span>নিজের</span>':''}</div>`}
+function whyH(c){return c.p?`<details class="why"><summary>ভেবে দেখো: ${c.p.yq}</summary><p>${c.p.ya}</p></details>`:''}
+function card(){const el=$('card'),tst=toast?`<p class="toast">${toast}</p>`:'';toast='';
+  if(!Q.length){const left=flt().filter(c=>!D.cards[c.id]).length;
+    el.innerHTML=`${tst}<div class="qname">আজকের রিভিশন শেষ!</div><p class="hint">আজ যেগুলো দেখার কথা ছিল, সব হয়ে গেছে। ভুলগুলোও একবার করে ঠিক হয়েছে। কাল সিঁড়ি অনুযায়ী পরের সূত্রগুলো তৈরি থাকবে।</p>
+    <div class="acts">${left?`<button class="btn" id="more">আরও ৫টা নতুন সূত্র (${bn(left)}টা বাকি)</button>`:''}<button class="btn o" id="gop">অঙ্ক অনুশীলন করো</button>${undo?'<button class="btn o" id="und">আগেরটা ফেরাও</button>':''}</div>`;
+    $('qinfo').textContent='';$('keys').textContent='';return}
+  const c=Q[0],s=D.cards[c.id],ub=undo?'<button class="btn o" id="und">আগেরটা ফেরাও</button>':'';
+  let h=`${tst}${tagH(c)}<div class="qname">${c.n}</div>`;
+  if(ph==='front'){h+=`<p class="hint">সূত্রটা খাতায় পুরোটা লিখে ফেলো। তারপর বলো কতটা নিশ্চিত।</p>
+    <div class="acts"><button class="btn g" data-c="sure">নিশ্চিত জানি<small>১</small></button><button class="btn h" data-c="guess">অনুমান করছি<small>২</small></button><button class="btn u" data-c="hint">মনে আসছে না, ইঙ্গিত দাও<small>৩</small></button>${ub}</div>`;
+    $('keys').textContent='কীবোর্ড: ১ / ২ / ৩'}
+  else if(ph==='hint'){h+=`<div class="cloze f">${cloze(c.f)}</div><p class="hint">ফাঁকা জায়গাটা নিজে বের করার চেষ্টা করো, খাতায় পুরো সূত্রটা লেখো।</p>
+    <div class="acts"><button class="btn" id="show">উত্তর মিলিয়ে দেখো<small>স্পেস</small></button>${ub}</div>`;$('keys').textContent='কীবোর্ড: স্পেস'}
+  else{h+=`<div class="formula f">${c.f}</div>${c.v?`<p class="vars">${c.v}</p>`:''}${whyH(c)}
+    <p class="hint">তোমার লেখার সাথে মিলেছে?</p><div class="acts"><button class="btn g" data-g="1">ঠিক লিখেছি<small>১</small></button><button class="btn b" data-g="0">ভুল হয়েছে<small>২</small></button></div>`;
+    $('keys').textContent='কীবোর্ড: ১ = ঠিক, ২ = ভুল'}
+  el.innerHTML=h;$('qinfo').textContent=`বাকি ${bn(Q.length)}টা · ${s?(s.l>=1?'ধাপ '+bn(s.l):'আজ আবার দেখছ'):'নতুন সূত্র'}`}
+function grade(ok){const c=Q[0];if(!c)return;const o=D.cards[c.id];
+  undo={id:c.id,o:o?{...o}:null,intro:D.intro,Q:Q.slice()};if(!o)D.intro++;
+  let l=o?o.l:0;const n={...(o||{w:0})};
+  if(ok){if(conf==='sure')l=Math.min(l+1,5);else if(conf==='guess')l=Math.max(1,l);else l=Math.max(1,l-1);
+    n.l=l;n.due=T+I[l];Q.shift()}
+  else{n.l=0;n.due=T;n.w=(n.w||0)+1;if(conf==='sure'){n.hc=1;toast='নিশ্চিত ছিলে, কিন্তু ভুল হয়েছে। এই ধরনের ভুলই পরে সবচেয়ে ভালো মনে থাকে। মন দিয়ে আরেকবার দেখে নাও।'}
+    Q.shift();Q.splice(Math.min(3,Q.length),0,c)}
+  D.cards[c.id]=n;ph='front';conf='';save();stats();card()}
+function back(){if(!undo)return;if(undo.o)D.cards[undo.id]=undo.o;else delete D.cards[undo.id];D.intro=undo.intro;Q=undo.Q;undo=null;ph='front';conf='';save();stats();card()}
+$('card').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c){conf=b.dataset.c;ph=conf==='hint'?'hint':'back';card()}
+  else if(b.id==='show'){ph='back';card()}else if(b.dataset.g)grade(b.dataset.g==='1');else if(b.id==='und')back();
+  else if(b.id==='more'){D.lim+=5;save();build();stats();card()}else if(b.id==='gop')tab('prac')});
+document.addEventListener('keydown',e=>{if(!$('v-rev').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!Q.length||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.replace(/[১২৩]/,d=>'১২৩'.indexOf(d)+1);
+  if(ph==='front'&&/^[123]$/.test(k)){conf=['sure','guess','hint'][k-1];ph=conf==='hint'?'hint':'back';card()}
+  else if(ph==='hint'&&e.key===' '){e.preventDefault();ph='back';card()}
+  else if(ph==='back'&&/^[12]$/.test(k))grade(k==='1')});
+
+/* অঙ্ক অনুশীলন */
+let PC=null,pdone=false;
+function pool(){return ALL.filter(c=>c.p&&okL(c))}
+function pickP(){const p=pool();if(!p.length)return null;
+  const sc2=c=>{const r=D.pr[c.id]||{n:0,ok:0};return (D.cards[c.id]?0:2)+(r.ok?1.5:0)+r.n*.2+Math.random()*1.2};
+  const cand=p.filter(c=>!PC||c.id!==PC.id);return cand.sort((a,b)=>sc2(a)-sc2(b))[0]}
+function num(s){s=String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[−–]/g,'-').replace(/,/g,'').replace(/\s/g,'')
+  .replace(/[×x*]10\^?/i,'e').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g,c=>'0123456789-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(c)]);return s===''?NaN:Number(s)}
+function fmtN(x){return Math.abs(x)>=1e5||(Math.abs(x)<1e-3&&x!==0)?x.toExponential(3).replace(/\.?0+e/,'e'):String(+x.toFixed(4))}
+function pdraw(){const el=$('pr');const p=pool();$('pst').textContent=bn(p.filter(c=>(D.pr[c.id]||{}).ok).length)+'/'+bn(p.length);
+  if(!PC){el.innerHTML='<div class="qname">এই ফিল্টারে কোনো অঙ্ক নেই</div><p class="hint">শ্রেণির ফিল্টার "SSC + HSC" করে দেখো।</p>';return}
+  const c=PC,r=D.pr[c.id]||{n:0,ok:0},q=c.p;
+  el.innerHTML=`${tagH(c)}<div><div class="qname" style="font-size:24px">${c.n}</div><div class="f" style="font-size:24px;color:var(--yel)">${c.f}</div></div>
+   <details class="ex" ${r.ok?'':'open'}><summary>সমাধান করা উদাহরণ${r.ok?' (দরকার হলে খোলো)':''}</summary><p>${q.eq}</p><p class="sol f">${q.es}</p></details>
+   <div><b style="color:var(--pink)">এবার তুমি করো</b><p class="prob">${q.pq}</p></div>
+   <form class="ans" id="pf"><label for="pin" class="hint" style="width:100%">তোমার উত্তর${q.u?' ('+q.u+' এককে)':''}</label><input id="pin" inputmode="decimal" autocomplete="off" placeholder="যেমন 25 বা 1.8e17"><span class="unit f">${q.u}</span>
+   <button class="btn" type="submit">মিলিয়ে দেখো</button><button class="btn o" type="button" id="pgive">সমাধান দেখাও</button></form><div id="pfb"></div>`;pdone=false}
+function pres(ok,gave){const c=PC,q=c.p,r=D.pr[c.id]||{n:0,ok:0};if(pdone)return;pdone=true;r.n++;if(ok)r.ok++;D.pr[c.id]=r;save();
+  $('pfb').innerHTML=`<p class="vars"><b style="color:${ok?'var(--good)':'var(--bad)'}">${ok?'ঠিক হয়েছে!':gave?'সমাধানটা দেখো:':'মেলেনি।'}</b> সঠিক উত্তর <span class="f" style="color:var(--yel)">${fmtN(q.a)} ${q.u}</span></p><p class="sol f" style="margin:8px 0 0">${q.ps}</p>
+   <div class="acts" style="margin-top:12px"><button class="btn" id="pnext" type="button">পরের অঙ্ক</button></div>`;
+  $('pst').textContent=bn(pool().filter(x=>(D.pr[x.id]||{}).ok).length)+'/'+bn(pool().length);$('pnext').focus()}
+$('pr').addEventListener('submit',e=>{e.preventDefault();if(pdone)return;const v=num($('pin').value);if(isNaN(v)){$('pin').focus();return}
+  const a=PC.p.a;pres(Math.abs(v-a)<=Math.abs(a)*.02+1e-15,false)});
+$('pr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pgive')pres(false,true);else if(b.id==='pnext'){PC=pickP();pdraw()}});
+
+/* কুইজ */
+let QZ=null,QM='app';
+function newQuiz(){const el=$('qz');let f,qs;
+  if(QM==='app'){f=pool();if(f.length<4){QZ=null;el.innerHTML='<div class="qname">এই ফিল্টারে যথেষ্ট সমস্যা নেই</div><p class="hint">শ্রেণির ফিল্টার "SSC + HSC" করে দেখো।</p>';return}
+    qs=shuf(f).slice(0,10).map(c=>({c,m:'app',o:shuf([c,...shuf(f.filter(x=>x.id!==c.id)).slice(0,3)])}))}
+  else{f=flt();if(f.length<4){QZ=null;el.innerHTML='<div class="qname">কুইজের জন্য অন্তত ৪টা সূত্র লাগবে</div><p class="hint">উপরের ফিল্টার বদলে দেখো।</p>';return}
+    qs=shuf(f).slice(0,10).map(c=>{let p=f.filter(x=>x.s===c.s&&x.id!==c.id&&strip(x.f)!==strip(c.f));if(p.length<3)p=f.filter(x=>x.id!==c.id);
+      return {c,m:Math.random()<.6?'nf':'fn',o:shuf([c,...shuf(p).slice(0,3)])}})}
+  QZ={qs,i:0,ok:0,wr:[],ans:0};qdraw()}
+function qdraw(){const el=$('qz');if(!QZ)return;
+  if(QZ.i>=QZ.qs.length){const n=QZ.qs.length;
+    el.innerHTML=`<div class="tag" style="color:var(--dim)"><span>ফলাফল</span></div><div class="score">${bn(QZ.ok)}/${bn(n)}</div>
+    <p class="hint">${QZ.ok===n?'সবগুলো ঠিক! দারুণ।':'ভুলগুলো আজকের রিভিশনে যোগ হয়েছে। ফ্ল্যাশকার্ডে আরেকবার নিজে লিখে দেখো।'}</p>
+    ${QZ.wr.length?`<ul class="wrong">${QZ.wr.map(c=>`<li>${c.n}: <span class="f" style="color:var(--yel)">${c.f}</span></li>`).join('')}</ul>`:''}
+    <div class="acts"><button class="btn" id="qn">নতুন রাউন্ড</button>${QZ.wr.length?'<button class="btn o" id="qr">রিভিশনে যাও</button>':''}</div>`;return}
+  const q=QZ.qs[QZ.i],head=`<p class="hint">প্রশ্ন ${bn(QZ.i+1)}/${bn(QZ.qs.length)} · `;
+  if(q.m==='app')el.innerHTML=`${head}এই সমস্যা সমাধানে মূলত কোন সূত্র লাগবে?</p><p class="prob">${q.c.p.pq}</p>
+    <div class="qopts">${q.o.map((o,j)=>`<button class="opt f" data-j="${j}">${o.f}</button>`).join('')}</div><div id="qfb"></div>`;
+  else el.innerHTML=`${tagH(q.c)}${head}${q.m==='nf'?'সঠিক সূত্রটা বাছো':'এটা কোন সূত্র?'}</p>
+   <div class="qname ${q.m==='fn'?'f':''}" style="${q.m==='fn'?'color:var(--yel)':''}">${q.m==='nf'?q.c.n:q.c.f}</div>
+   <div class="qopts">${q.o.map((o,j)=>`<button class="opt ${q.m==='nf'?'f':''}" data-j="${j}">${q.m==='nf'?o.f:o.n}</button>`).join('')}</div><div id="qfb"></div>`}
+$('qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='qn')return newQuiz();if(b.id==='qr'){build();stats();card();return tab('rev')}
+  if(b.id==='qnext'){QZ.i++;QZ.ans=0;if(QZ.i>=QZ.qs.length){D.qh=[{s:QZ.ok,n:QZ.qs.length}].concat(D.qh||[]).slice(0,5);save();hist()}return qdraw()}
+  if(b.dataset.j===undefined||QZ.ans)return;const q=QZ.qs[QZ.i],pick=q.o[+b.dataset.j],ok=pick.id===q.c.id;QZ.ans=1;
+  document.querySelectorAll('#qz .opt').forEach((x,j)=>{x.disabled=true;if(q.o[j].id===q.c.id)x.classList.add('ok')});
+  if(ok)QZ.ok++;else{b.classList.add('no');QZ.wr.push(q.c);const s=D.cards[q.c.id];D.cards[q.c.id]={...(s||{}),l:0,due:T,w:((s||{}).w||0)+1};if(!s)D.intro++;save();build();stats();card()}
+  $('qfb').innerHTML=`<p class="vars"><b style="color:${ok?'var(--good)':'var(--bad)'}">${ok?'ঠিক!':'হয়নি।'}</b> ${q.c.n}: <span class="f" style="color:var(--yel)">${q.c.f}</span>${q.m==='app'?'<br>'+q.c.p.ps:(q.c.v?'<br>'+q.c.v:'')}</p><div class="acts" style="margin-top:12px"><button class="btn" id="qnext">${QZ.i+1<QZ.qs.length?'পরের প্রশ্ন':'ফলাফল দেখো'}</button></div>`});
+$('qmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;QM=b.dataset.m;
+  document.querySelectorAll('#qmode .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));newQuiz()});
+function hist(){const h=D.qh||[];$('qhist').innerHTML=h.length?'<b>আগের রাউন্ড:</b> '+h.map(x=>bn(x.s)+'/'+bn(x.n)).join(' · '):''}
+
+/* তালিকা */
+function nextTxt(id){const s=D.cards[id];if(!s)return 'নতুন';if(s.l===5)return 'আয়ত্তে · '+bn(s.due-T)+' দিন পরে';const d=s.due-T;return d<=0?'আজ রিভিশন':d===1?'কাল রিভিশন':bn(d)+' দিন পরে'}
+function list(){const q=$('q').value.trim().toLowerCase(),f=flt().filter(c=>!q||strip(c.n+' '+c.f).toLowerCase().includes(q));
+  $('cnt').textContent=bn(f.length)+'টা সূত্র';
+  $('rows').innerHTML=f.length?f.map(c=>`<li><div class="nm"><i style="background:${sc(c.s).c}"></i>${c.n}</div><div class="fx f">${c.f}</div>
+   <div class="st">${nextTxt(c.id)}${c.cu?`<button class="del" data-d="${c.id}">মুছো</button>`:''}</div>${c.v?`<div class="vx">${c.v}</div>`:''}</li>`).join('')
+   :'<li><div class="note">কোনো সূত্র মেলেনি। বানান বদলে বা ফিল্টার সরিয়ে দেখো।</div></li>'}
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='নিশ্চিত?';return}
+  D.custom=D.custom.filter(c=>c.id!==b.dataset.d);delete D.cards[b.dataset.d];save();refresh()});
+$('q').addEventListener('input',list);
+$('a-s').innerHTML=SUB.map(s=>`<option value="${s.k}">${s.n}</option>`).join('');
+$('syms').innerHTML=['²','³','ⁿ','⁻¹','₁','₂','√','π','θ','Δ','λ','ρ','μ','ω','ν','ε','½','×','÷','±','≠','≤','≥','∫','°','→'].map(s=>`<button type="button" class="f">${s}</button>`).join('');
+$('syms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=$('a-f'),p=i.selectionStart??i.value.length;
+  i.value=i.value.slice(0,p)+b.textContent+i.value.slice(i.selectionEnd??p);i.focus();i.setSelectionRange(p+b.textContent.length,p+b.textContent.length)});
+$('addf').addEventListener('submit',e=>{e.preventDefault();const n=$('a-n').value.trim(),f=$('a-f').value.trim();if(!n||!f)return;
+  D.custom.push({id:'u'+Date.now(),s:$('a-s').value,n,f,v:$('a-v').value.trim()});save();
+  $('a-n').value=$('a-f').value=$('a-v').value='';$('addmsg').textContent='যোগ হয়েছে। রিভিশনে নতুন সূত্র হিসেবে আসবে।';refresh()});
+
+/* অগ্রগতি */
+function weakList(){return all().filter(c=>{const s=D.cards[c.id];return s&&((s.w||0)>=2||s.hc)}).sort((a,b)=>(D.cards[b.id].w||0)-(D.cards[a.id].w||0))}
+function prog(){$('subs').innerHTML=SUB.map(s=>{const c=all().filter(x=>x.s===s.k&&okL(x));if(!c.length)return '';
+  const m=c.filter(x=>(D.cards[x.id]||{}).l===5).length,l=c.filter(x=>D.cards[x.id]&&D.cards[x.id].l<5).length,t=c.length;
+  return `<div class="sr"><b>${s.n}<span>${bn(m)} আয়ত্তে · ${bn(l)} শিখছি · মোট ${bn(t)}</span></b><div class="seg"><i style="width:${m/t*100}%;background:var(--yel)"></i><i style="width:${l/t*100}%;background:var(--blue)"></i></div></div>`}).join('');
+  const w=weakList();$('weak').innerHTML=w.length?w.map(c=>`<li><span>${c.n} · <span class="f">${c.f}</span></span><span class="note" style="margin:0">${bn(D.cards[c.id].w||0)} বার ভুল${D.cards[c.id].hc?' · নিশ্চিত হয়েও ভুল':''}</span></li>`).join('')
+    :'<li class="note">এখনো কোনো দুর্বল সূত্র নেই। রিভিশন চালিয়ে যাও, ভুলগুলো এখানে জমা হবে।</li>';
+  $('weakAct').innerHTML=w.length?'<button class="btn" id="wnow">এগুলো আজই রিভিশনে আনো</button>':'';
+  $('rst').innerHTML='<button class="btn o" id="rs">সব অগ্রগতি মুছে নতুন করে শুরু</button>'}
+$('weakAct').addEventListener('click',e=>{if(e.target.id!=='wnow')return;weakList().forEach(c=>{D.cards[c.id].due=T});save();build();stats();card();tab('rev')});
+$('rst').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='rs'){b.id='rs2';b.textContent='নিশ্চিত? আবার চাপো';return}
+  D.cards={};D.intro=0;D.qh=[];D.pr={};undo=null;save();refresh();hist()});
+
+/* ফিল্টার, তারিখ ও ট্যাব */
+function chips(){$('subj').innerHTML=[{k:'',n:'সব বিষয়'}].concat(SUB).map(s=>`<button class="chip" data-k="${s.k}" aria-pressed="${D.sub===s.k}">${s.c?`<i style="background:${s.c}"></i>`:''}${s.n}</button>`).join('')}
+$('subj').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;D.sub=b.dataset.k;save();chips();refresh()});
+$('lvl').value=D.lvl;$('lvl').addEventListener('change',e=>{D.lvl=e.target.value;save();refresh()});
+$('lim').value=String(D.lim);if($('lim').value!==String(D.lim)){const o=document.createElement('option');o.textContent=D.lim;$('lim').append(o);$('lim').value=String(D.lim)}
+$('lim').addEventListener('change',e=>{D.lim=+e.target.value;save();refresh()});
+$('exEdit').addEventListener('click',()=>{$('exBox').hidden=!$('exBox').hidden;if(!$('exBox').hidden)$('exDate').focus()});
+$('exDate').addEventListener('change',e=>{if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){D.exam=e.target.value;save();stats()}});
+function tab(t){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
+  if(t==='quiz'&&(!QZ||QZ.i>=QZ.qs.length))newQuiz();if(t==='prac'&&!PC){PC=pickP();pdraw()}if(t==='list')list();if(t==='prog')prog()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)tab(b.dataset.t)});
+function refresh(){undo=null;build();stats();card();list();prog();if(PC&&!okL(PC))PC=null;if($('v-prac').classList.contains('on')){if(!PC)PC=pickP();pdraw()}
+  if($('v-quiz').classList.contains('on'))newQuiz();else QZ=null}
+save();chips();refresh();hist();
+}
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
