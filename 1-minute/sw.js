@@ -1,6 +1,8 @@
 // অফলাইন চালানোর জন্য service worker।
 // অ্যাপের কোড বদলালে CACHE এর সংস্করণ নম্বর বাড়াও, তাহলে ফোনে নতুন সংস্করণ আসবে।
 const CACHE = 'one-minute-v1';
+// এই অ্যাপের সব ক্যাশের শুরুর অংশ (যেমন 'sutro-'), যাতে একই সাইটের অন্য অ্যাপের ক্যাশ না মোছে।
+const PREFIX = CACHE.replace(/v\d+$/, '');
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -10,7 +12,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -21,9 +23,12 @@ self.addEventListener('fetch', e => {
 
   // পাতা: আগে নেটওয়ার্ক (নতুন সংস্করণ পেতে), না পেলে ক্যাশ (অফলাইন)।
   if (req.mode === 'navigate') {
+    const cached = () => caches.open(CACHE).then(c => c.match('index.html'));
     e.respondWith(fetch(req).then(r => {
+      // সার্ভার ভুল দিলে (যেমন 503) ভালো কপিটা নষ্ট করব না, আগের কপিই দেখাব।
+      if (!r.ok) return cached().then(hit => hit || r);
       const copy = r.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return r;
-    }).catch(() => caches.match('index.html')));
+    }).catch(() => cached()));
     return;
   }
 
