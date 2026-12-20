@@ -12,6 +12,7 @@ Deployment prerequisites:
 AI explanations are untrusted text; a selected built-in card and source page are sent, not the PDF, progress, identity, or custom cards. No formula is rewritten.
 
 ## Diagnosing login and AI failures (live-sync-staging)
+- **Required Worker setting:** compatibility flag `fetch_redirect_error`. The Worker's compatibility date is 2025-05-01, and before 2026-12-22 `fetch(..., {redirect:'error'})` throws a TypeError without sending the request. Without the flag every login fails with `503 · verify-network`. It was enabled on 2026-12-20 (version 4e869905). Keep it on any redeploy, or move the compatibility date to 2026-12-22 or later.
 - The live Worker verifies the Firebase ID token itself (RS256 signature with Google's public keys, issuer, audience, expiry, owner UID, verified email, Google provider). No token is sent to another service. If Google rotates its keys, an unknown key id triggers one refresh.
 - `POST /sutro/session` returns 403 only when the token is not the owner's valid Google token. Server-side faults return 503 with an `X-Sutro-Error` code (for example `key-status-500`, `verify-network`, `configuration`). The login page shows that code.
 - The login page shows Firebase auth error codes. `auth/unauthorized-domain` means the Worker hostname is missing from Firebase Authentication → Settings → Authorized domains.
