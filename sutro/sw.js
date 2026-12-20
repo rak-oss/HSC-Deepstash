@@ -1,6 +1,6 @@
 // Offline study remains available on the owner's device. Never cache AI
 // scripts/config or the login page, and never serve offline cache on a 401/403.
-const CACHE='sutro-v11';
+const CACHE='sutro-v12';
 const PREFIX='sutro-';
 const OFFLINE_ASSETS=['/sutro/manifest.webmanifest','/sutro/icons/icon-192.png','/sutro/icons/icon-512.png','/sutro/icons/icon-maskable-512.png','/sutro/icons/apple-touch-icon.png'];
 const allowed=new Set(OFFLINE_ASSETS);

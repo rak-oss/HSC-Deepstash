@@ -74,13 +74,15 @@ export async function verifyOwner(idToken,env,fetcher=fetch,now=Date.now()){
     payload.exp-payload.iat>3660||!Number.isInteger(payload.auth_time)||payload.auth_time>t+30||
     payload.auth_time>payload.iat+30)return false;
   // Cache only for the provider's declared freshness period (max 1 hour).
-  if(keyCache.expires<=now||fetcher!==fetch){
+  // Google rotates signing keys: an unknown kid forces one refresh, at most once a minute.
+  const known=keyCache.keys.some(k=>k.kid===header.kid);
+  if(keyCache.expires<=now||fetcher!==fetch||(!known&&now-(keyCache.fetched||0)>60000)){
     const r=await fetcher.call(globalThis,JWKS,{method:'GET',redirect:'error'});
     if(!r.ok)throw Error('key-status-'+r.status);
     const data=await r.json();
     if(!Array.isArray(data.keys)||data.keys.length===0)throw Error('invalid-public-keys');
     const ttl=Math.min(3600,Math.max(0,Number((r.headers.get('cache-control')||'').match(/max-age=(\d+)/)?.[1]||0)));
-    keyCache={keys:data.keys,expires:now+ttl*1000};
+    keyCache={keys:data.keys,expires:now+ttl*1000,fetched:now};
   }
   const jwk=keyCache.keys.find(k=>k.kid===header.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));
   if(!jwk)return false;
