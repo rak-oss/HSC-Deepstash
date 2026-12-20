@@ -361,6 +361,15 @@ body.focusView .flash{min-height:clamp(330px,57svh,620px)}
 #guide #gScan img.zoom{cursor:zoom-out}
 #preferences{background:var(--board);color:var(--ink);border:none;border-radius:22px;box-shadow:var(--shadow);width:min(460px,93%);max-height:90dvh;padding:20px 25px 24px}
 #preferences::backdrop{background:#11173366;backdrop-filter:blur(4px)}
+#aiTutor{background:var(--board);color:var(--ink);border:0;border-radius:22px;box-shadow:var(--shadow);width:min(530px,93%);max-height:90dvh;padding:20px 24px}
+#aiTutor::backdrop{background:#11173366;backdrop-filter:blur(4px)}
+.tutorActions{display:grid;gap:8px;margin:12px 0}
+.tutorActions .btn{text-align:left;justify-content:flex-start}
+.tutorActions .btn:disabled{opacity:.55;cursor:not-allowed}
+#aiTutorFormula{font-size:1.1rem;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border:1px solid var(--line);border-radius:12px}
+#aiTutorAnswer{white-space:pre-wrap;font-size:1rem;line-height:1.7;overflow-wrap:anywhere}
+#aiExplain{margin-top:10px}
+
 .dialogTitle{justify-content:space-between;margin-bottom:13px}
 .dialogTitle .ib{margin-right:-8px}
 .prefs{display:grid;grid-template-columns:1fr minmax(0,1.45fr);align-items:center;gap:14px 8px}
@@ -638,6 +647,20 @@ body.focusView .flash{min-height:clamp(330px,57svh,620px)}
   <p class="bookname">QNA গাণিতিক সূত্রসমগ্র · HSC · ৫ম সংস্করণ</p>
   <p id="bookInfo"></p>
   <button class="btn" id="prefsDone">ঠিক আছে</button>
+</dialog>
+<dialog id="aiTutor" aria-labelledby="aiTutorTitle">
+  <div class="dialogTitle"><h2 id="aiTutorTitle">AI Tutor</h2><button type="button" class="ib" id="aiTutorClose" aria-label="Tutor বন্ধ করো">×</button></div>
+  <h3 id="aiTutorName"></h3>
+  <p id="aiTutorSource" class="note"></p>
+  <div id="aiTutorFormula" class="f"></div>
+  <div class="tutorActions">
+    <button type="button" class="btn o" data-tutor-mode="explain" disabled>সহজ ভাষায় বুঝাও</button>
+    <button type="button" class="btn o" data-tutor-mode="example" disabled>একটা অঙ্ক করে দেখাও</button>
+    <button type="button" class="btn o" data-tutor-mode="why" disabled>সূত্রটি কেন কাজ করে?</button>
+  </div>
+  <p class="note">শুধু এই কার্ডের পাঠ্য Gemini-তে যাবে। AI ভুল করতে পারে; মূল সূত্র বদলাবে না।</p>
+  <p id="aiTutorStatus" class="note" role="status">AI Tutor লোড হচ্ছে।</p>
+  <div id="aiTutorAnswer" aria-live="polite"></div>
 </dialog>
 <main class="wrap">
   <p id="storageNotice" class="notice" hidden role="alert"></p>
@@ -1247,7 +1270,7 @@ function card(){
   ask='ইঙ্গিত দেখে মনে পড়েছে?';
   controls=gradeBtn('id="show"','উত্তর মিলিয়ে দেখো','BookOpen','স্পেস','reveal');
  }else{
-  h+='<div class="formula f '+(c.s==='i'?'text':plain(c.f).length>37?'long':'')+'">'+c.f+'</div>'+(c.v?'<p class="vars">'+c.v+'</p>':'')+whyH(c);
+  h+='<div class="formula f '+(c.s==='i'?'text':plain(c.f).length>37?'long':'')+'">'+c.f+'</div>'+(c.v?'<p class="vars">'+c.v+'</p>':'')+whyH(c)+(!c.cu?'<button type="button" class="btn o" id="aiExplain">AI দিয়ে বুঝি</button>':'');
   ask='তোমার উত্তরের সঙ্গে মিলেছে?';
   controls=gradeBtn('data-g="1"','ঠিক লিখেছি','Check','১','yes')+gradeBtn('data-g="0"','ভুল হয়েছে','X','২','no');
  }
@@ -1267,6 +1290,11 @@ function grade(ok){const c=Q[0];if(!c)return;const o=D.cards[c.id];
   D.cards[c.id]=n;ph='front';conf='';save();stats();card()}
 function back(){if(!undo)return;if(undo.o)D.cards[undo.id]=undo.o;else delete D.cards[undo.id];D.intro=undo.intro;Q=undo.Q;undo=null;ph='front';conf='';save();stats();card()}
 function cardAction(e){const b=e.target.closest('button');if(!b)return;
+  if(b.id==='aiExplain'&&ph==='back'&&Q[0]&&!Q[0].cu){
+    const c=Q[0];
+    window.dispatchEvent(new CustomEvent('sutro-tutor-open',{detail:{id:c.id,name:plain(c.n),formula:plain(c.f),notes:plain(c.v||''),page:c.pg??null}}));
+    return
+  }
   if(b.dataset.source){openGuide(b.dataset.source);return}
   if(b.id==='pickAll'){setFilter({sub:'',paper:'',ch:'',pg:'',lvl:''});return}
   if(b.dataset.c){conf=b.dataset.c;ph=conf==='hint'?'hint':'back';card()}
@@ -1275,7 +1303,7 @@ function cardAction(e){const b=e.target.closest('button');if(!b)return;
 }
 $('card').addEventListener('click',cardAction);
 $('response').addEventListener('click',cardAction);
-document.addEventListener('keydown',e=>{if(guide.open||$('preferences').open||e.repeat||!$('v-rev').classList.contains('on')||e.target.closest?.('#guide')||/INPUT|TEXTAREA|SELECT|SUMMARY/.test(e.target.tagName)||!Q.length||e.ctrlKey||e.metaKey||e.altKey)return;
+document.addEventListener('keydown',e=>{if(guide.open||$('preferences').open||$('aiTutor').open||e.repeat||!$('v-rev').classList.contains('on')||e.target.closest?.('#guide')||/INPUT|TEXTAREA|SELECT|SUMMARY/.test(e.target.tagName)||!Q.length||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.replace(/[১২৩]/,d=>'১২৩'.indexOf(d)+1);
   if(ph==='front'&&/^[123]$/.test(k)){conf=['sure','guess','hint'][k-1];ph=conf==='hint'?'hint':'back';card()}
   else if(ph==='hint'&&e.key===' '){e.preventDefault();ph='back';card()}
@@ -1688,6 +1716,9 @@ window.sutroSyncBridge = {
 }
 </script>
 <script type="module">
+import('./ai-tutor.js').catch(()=>{
+  document.getElementById('aiTutorStatus').textContent='AI Tutor এখন পাওয়া যাচ্ছে না।';
+});
 import('./cloud-sync.js').catch(()=>{
   document.getElementById('cloudStatus').textContent='ক্লাউড সিঙ্ক এখন পাওয়া যাচ্ছে না। লোকাল পড়া ও সেভ চালু আছে।';
 });

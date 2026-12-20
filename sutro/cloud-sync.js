@@ -1,16 +1,8 @@
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {app} from './firebase-init.js';
 import {getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore, doc, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import {encode, decode, decide} from './sync-core.js';
 
-const app=initializeApp({
-  apiKey:'AIzaSyDNVzJRImiJOyHxbojd9ZvOOCMPVCd13FA',
-  authDomain:'hsc-deepstash.firebaseapp.com',
-  projectId:'hsc-deepstash',
-  storageBucket:'hsc-deepstash.firebasestorage.app',
-  messagingSenderId:'1066762144279',
-  appId:'1:1066762144279:web:0c12b0ccb3a3da06e8ea52'
-});
 const auth=getAuth(app), db=getFirestore(app), bridge=window.sutroSyncBridge;
 const el=id=>document.getElementById(id);
 const login=el('cloudLogin'), sync=el('cloudSync'), logout=el('cloudLogout');
