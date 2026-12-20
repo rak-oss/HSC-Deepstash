@@ -10,6 +10,16 @@ const download=el('cloudDownload'), recovery=el('cloudRecovery');
 const OWNER='sutro-cloud-owner-v1', RECOVERY='sutro-cloud-recovery-v1';
 const anchorKey=uid=>'sutro-cloud-anchor-v1:'+uid;
 let busy=false, timer, interacted=false, pendingRemote=null, activeUid=null;
+let sessionBusy=false;
+async function refreshPrivateSession(user) {
+  if(!user||sessionBusy||!navigator.onLine)return false;
+  sessionBusy=true;
+  try{
+    const r=await fetch('/sutro/session',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({idToken:await user.getIdToken()})});
+    return r.ok;
+  }catch{return false}
+  finally{sessionBusy=false}
+}
 for(const type of ['pointerdown','keydown','input']) document.addEventListener(type,()=>{interacted=true},{capture:true,passive:true});
 
 function status(message,alert=false) {
@@ -132,17 +142,30 @@ login.addEventListener('click',async()=>{
 logout.addEventListener('click',async()=>{
   if(busy)return;
   busy=true;controls();
-  try{await signOut(auth);pendingRemote=null;status('সাইন আউট হয়েছে। লোকাল অগ্রগতি এই ডিভাইসে আছে।')}
+  try{
+    const r=await fetch('/sutro/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});
+    if(!r.ok)throw Error('logout-failed');
+    await signOut(auth);pendingRemote=null;location.replace('/sutro/login');
+  }
   catch{status('সাইন আউট করা যায়নি। আবার চেষ্টা করো।',true)}
   finally{busy=false;controls()}
 });
-onAuthStateChanged(auth,user=>{
+onAuthStateChanged(auth,async user=>{
   const uid=user?.uid||null;
   if(uid!==activeUid)pendingRemote=null;
   activeUid=uid;controls();
   if(busy)return;
   if(!uid){status('Google দিয়ে সাইন ইন করলে অগ্রগতি সিঙ্ক হবে।');return}
   try {
+    const verified=await refreshPrivateSession(user);
+    if(auth.currentUser?.uid!==uid)return;
+    if(verified&&localStorage.getItem(OWNER)===null){
+      // The private entry page already required explicit authenticated sign-in.
+      // Bind only a readable local progress copy, exactly as cloudLogin does.
+      bridge.read();
+      localStorage.setItem(OWNER,uid);
+    }
+    controls();
     if(owned(uid))void synchronize(false);
     else status('অ্যাকাউন্টটি এই ডিভাইসের সঙ্গে যুক্ত নয়। সাইন আউট করে Google দিয়ে সিঙ্ক চালু করো।',true);
   }catch{status('লোকাল স্টোরেজ পাওয়া যাচ্ছে না। সিঙ্ক বন্ধ।',true)}
@@ -151,4 +174,5 @@ window.addEventListener('sutro-progress-changed',()=>{if(auth.currentUser)schedu
 window.addEventListener('online',()=>void synchronize(false));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void synchronize(false)});
 setInterval(()=>{if(!document.hidden&&auth.currentUser&&navigator.onLine)void synchronize(false)},60000);
+setInterval(()=>{if(!document.hidden&&auth.currentUser&&navigator.onLine)void refreshPrivateSession(auth.currentUser)},25*60000);
 controls();

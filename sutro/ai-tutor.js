@@ -37,6 +37,8 @@ actions.forEach(button=>button.addEventListener('click',async()=>{
     const auth=getAuth(app);
     await auth.authStateReady();
     if(!authorized(tutorConfig,location.origin,auth.currentUser))throw new Error('tutor-auth');
+    const gate=await fetch('/sutro/session',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({idToken:await auth.currentUser.getIdToken()})});
+    if(!gate.ok)throw new Error('tutor-auth');
     if(!appCheck)throw new Error('tutor-app-check');
     const {getToken}=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js');
     await getToken(appCheck);
@@ -48,7 +50,7 @@ actions.forEach(button=>button.addEventListener('click',async()=>{
     if(!authorized(tutorConfig,location.origin,auth.currentUser))throw new Error('tutor-auth');
     const model=getGenerativeModel(getAI(app,{backend:new GoogleAIBackend()}),{
       model:tutorConfig.model,
-      generationConfig:{temperature:0.2,maxOutputTokens:1024}
+      generationConfig:{maxOutputTokens:1536}
     });
     const result=await model.generateContent(makePrompt(c,mode));
     if(run!==generation||!dialog.open||!authorized(tutorConfig,location.origin,auth.currentUser))return;

@@ -1716,10 +1716,10 @@ window.sutroSyncBridge = {
 }
 </script>
 <script type="module">
-import('./ai-tutor.js').catch(()=>{
+import('./ai-tutor.js?v=11').catch(()=>{
   document.getElementById('aiTutorStatus').textContent='AI Tutor এখন পাওয়া যাচ্ছে না।';
 });
-import('./cloud-sync.js').catch(()=>{
+import('./cloud-sync.js?v=11').catch(()=>{
   document.getElementById('cloudStatus').textContent='ক্লাউড সিঙ্ক এখন পাওয়া যাচ্ছে না। লোকাল পড়া ও সেভ চালু আছে।';
 });
 </script>
