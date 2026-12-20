@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#24302f">
+<meta name="theme-color" content="#f5f7fc">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -11,170 +11,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="সূত্র">
 <title>সূত্র মুখস্থ ইঞ্জিন</title>
-<meta name="claude:search" content="A Bengali formula memorization app for HSC physics, chemistry, higher math and ICT, styled like a classroom blackboard with chalk colours. It uses evidence-based study methods: active recall with confidence ratings, cloze hints, same-day relearning, spaced repetition on 1, 3, 7, 14 and 30 day steps, worked examples followed by practice problems, an interleaved which-formula quiz, why-questions and a weak-formula list. Like Anki or a formula flashcard deck with an exam countdown.">
+<meta name="description" content="বাংলা ফ্ল্যাশকার্ডে HSC সূত্র রিভিশন, অঙ্ক অনুশীলন, কুইজ ও পৃষ্ঠা ধরে পড়া।">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=STIX+Two+Text:wght@400;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE everyday study tool, calm but alive
-   IDEA a classroom blackboard: chalk formulas on slate inside a wooden frame
-   PICTURE the flashcard itself, a framed board with the formula in chalk, plus a 5-step revision ladder
-   COLOUR slate ground, chalk white ink, chalk yellow / pink / blue per subject, wood frame
-   TYPE Hind Siliguri for Bangla text + STIX Two Text for formulas
-   LAYOUT laptop: card left 2/3, panel right; phone: title, card, buttons, panel */
-:root{color-scheme:dark;--bg:#1b2225;--board:#24302f;--board2:#1f2a29;--ink:#f1efe6;--dim:#b9bdb4;--line:#3a4746;--wood:#9a6a3a;--wood2:#6e4826;--yel:#ffd84a;--pink:#ff8fa3;--blue:#8fd3ff;--good:#9be39b;--bad:#ff8f7a}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
-.f{font-family:'STIX Two Text','Hind Siliguri',serif}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<style>
-header.wrap{padding-block:26px 6px}
-#subj{margin-top:16px}
-.pickers{display:grid;grid-template-columns:minmax(195px,1fr) minmax(200px,1.65fr) 138px;gap:12px;margin-top:14px}
-.pickers label,.options{color:var(--dim);font-size:14px}
-.pickers select{width:100%;display:block;color:var(--ink);text-overflow:ellipsis;margin-top:3px;padding-inline:10px}
-.options{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:14px;margin-top:8px}
-#matches{font-variant-numeric:tabular-nums}
-.settings{margin-left:auto}.settings[open]{flex-basis:100%;margin:4px auto 4px 0}
-.settings .bar{margin-top:6px}.settings select{color:var(--ink)}
-.settings summary,.mine summary{cursor:pointer;color:var(--blue);padding-block:4px}
-.mine{margin-top:18px}.mine summary{font-size:16px}
-header .tabs{margin-top:6px}main.wrap{padding-block:18px 48px}
-.f{font-family:'STIX Two Text','Hind Siliguri','Noto Sans Bengali','DejaVu Sans',serif}
-.f sub,.f sup,.qname sub,.qname sup{font-size:.66em;line-height:0}
-#card,#qz,#pr,.weak,.nm,.vx,.opt,.qname{overflow-wrap:anywhere}
-#card .formula.long{font-size:clamp(21px,3.5vw,30px);line-height:1.55}
-#card .formula.text{font-family:inherit;font-size:clamp(20px,3vw,29px);line-height:1.55}
-.origin{font-size:14px;color:var(--dim);font-weight:400;line-height:1.45;margin-top:3px}
-.bookmark{font-size:14px;line-height:1.5;color:var(--dim);margin:-6px 0 0}
-#moreRows{margin-top:14px}.step{min-width:0}
-@media(max-width:725px){
- header.wrap{padding-top:18px}.top{gap:14px}.sub{font-size:14px}
- .stats{display:grid;grid-template-columns:auto auto auto;gap:8px 12px;width:100%}
- .stat b{font-size:22px}.stat span,.stat button{font-size:12px;line-height:1.4}
- #subj{gap:6px;margin-top:12px}#subj .chip{padding:7px 11px;font-size:14px;min-height:38px}
- .pickers{grid-template-columns:minmax(0,1fr) 102px;gap:6px 10px;margin-top:10px}
- .chap{grid-row:2;grid-column:1/-1}
- .options{column-gap:10px;margin-top:4px}.options,.options button{font-size:13px}
- .tabs{gap:0;justify-content:space-between}.tabs .tab{padding:7px 5px;font-size:14px;flex-shrink:0}
- main.wrap{padding-top:8px}.frame .board{min-height:300px;padding:18px;gap:12px}
- .grid .frame{padding:8px}.board .qname{font-size:22px;line-height:1.4}
- .frame .board .acts{gap:8px}.board .btn{padding:8px 12px;font-size:15px;min-height:44px}
- .board .btn small{display:none}.board .formula{font-size:26px}
- .grid .panel{padding:14px}.grid .step span{font-size:12px}
- #keys{display:none}
-}
-@media(max-width:390px){
- .wrap{padding-inline:12px}#subj .chip{padding:5px 8px}#subj .chip i{display:none}
- .stats{column-gap:6px}.stat span{display:block;margin-top:4px}.stat b{font-size:20px}
- .tabs .tab{font-size:13px;padding-inline:3px}.options{column-gap:7px}
-}
-</style>
-</head>
-<body>
+
 
 <style>
-header{padding:28px 0 8px}
-.top{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
-h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
-.sub{color:var(--dim);margin:6px 0 0}
-.stats{display:flex;gap:22px;flex-wrap:wrap}
-.stat b{display:block;font-size:30px;line-height:1.1;color:var(--yel);white-space:nowrap}
-.stat:nth-child(2) b{color:var(--pink)}.stat:nth-child(3) b{color:var(--blue)}
-.stat span{font-size:14px;color:var(--dim)}
-.lnk{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font-size:14px;min-height:0}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 0}
-.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
-.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}
-select,input[type=date]{background:var(--board2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px}
-.tabs{display:flex;gap:4px;margin:22px 0 0;border-bottom:1px solid var(--line);overflow-x:auto}
-.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 16px;min-height:44px;color:var(--dim);font-weight:600;white-space:nowrap}
-.tab[aria-selected=true]{color:var(--ink);border-color:var(--yel)}
-</style>
-<header class="wrap">
-  <div class="top">
-    <div>
-      <h1>সূত্র মুখস্থ ইঞ্জিন</h1>
-      <p class="sub">QNA · <span id="bookInfo"></span></p>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="exDays">–</b><span>দিন বাকি HSC পর্যন্ত · <button class="lnk" id="exEdit">তারিখ বদলাও</button></span>
-        <div id="exBox" hidden style="margin-top:6px"><label for="exDate" style="font-size:14px;color:var(--dim)">পরীক্ষার তারিখ </label><input type="date" id="exDate"></div></div>
-      <div class="stat"><b id="dueN">–</b><span>আজকের রিভিশন</span></div>
-      <div class="stat"><b id="masN">–</b><span>আয়ত্তে এসেছে</span></div>
-    </div>
-  </div>
-  <div class="bar" id="subj" role="group" aria-label="বিষয়"></div>
-  <div class="pickers">
-    <label>পত্র ও সংগ্রহ<select id="paper" aria-label="পত্র ও সংগ্রহ"></select></label>
-    <label class="chap">অধ্যায়<select id="chapter" aria-label="অধ্যায়"></select></label>
-    <label>বইয়ের পৃষ্ঠা<select id="page" aria-label="বইয়ের পৃষ্ঠা"></select></label>
-  </div>
-  <div class="options">
-    <span id="matches" aria-live="polite"></span>
-    <button type="button" class="lnk" id="clearFilter">ফিল্টার মুছো</button>
-    <details class="settings"><summary>পড়ার সেটিংস</summary><div class="bar">
-    <label for="lvl" style="color:var(--dim)">শ্রেণি</label>
-    <select id="lvl"><option value="">SSC + HSC</option><option value="s">শুধু SSC-র মৌলিক</option><option value="h">শুধু HSC</option></select>
-    <label for="lim" style="color:var(--dim)">দিনে নতুন কার্ড</label>
-    <select id="lim"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select>
-    </div><p class="note">পৃষ্ঠা নম্বর QNA গাণিতিক সূত্রসমগ্র, HSC, ৫ম সংস্করণের ছাপা বই অনুযায়ী। একই সূত্রের একাধিক রূপ কিছু ক্ষেত্রে এক কার্ডে রাখা হয়েছে।</p></details>
-  </div>
-  <nav class="tabs" role="tablist">
-    <button class="tab" role="tab" data-t="rev" aria-selected="true">রিভিশন</button>
-    <button class="tab" role="tab" data-t="prac" aria-selected="false">অঙ্ক অনুশীলন</button>
-    <button class="tab" role="tab" data-t="quiz" aria-selected="false">কুইজ</button>
-    <button class="tab" role="tab" data-t="list" aria-selected="false">সব সূত্র</button>
-    <button class="tab" role="tab" data-t="prog" aria-selected="false">অগ্রগতি</button>
-  </nav>
-</header>
 
-<style>
-main{padding:24px 0 48px}
-.view{display:none}.view.on{display:block}
-.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
-.frame{background:linear-gradient(135deg,var(--wood),var(--wood2));padding:12px;border-radius:14px;box-shadow:0 10px 0 -4px #0004}
-.board{position:relative;background:radial-gradient(ellipse at 30% 20%,#ffffff0d,transparent 60%),radial-gradient(ellipse at 80% 90%,#ffffff08,transparent 50%),var(--board);border-radius:6px;min-height:380px;padding:clamp(20px,4vw,40px);display:flex;flex-direction:column;gap:14px}
-.tag{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
-.tag span{border:1px solid currentColor;border-radius:999px;padding:1px 10px}
-.qname{font-size:clamp(24px,3.6vw,34px);font-weight:700;line-height:1.25}
-.hint{color:var(--dim);margin:0}
-.formula{font-size:clamp(26px,4.6vw,44px);line-height:1.3;color:var(--yel);overflow-wrap:anywhere;animation:chalk .5s ease-out}
-.cloze{font-size:clamp(24px,4vw,38px);line-height:1.3;color:var(--blue);overflow-wrap:anywhere}
-@keyframes chalk{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-.vars{color:var(--ink);border-top:1px dashed var(--line);padding-top:12px;margin:0}
-details.why{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-details.why summary{cursor:pointer;color:var(--pink);font-weight:600}
-details.why p{margin:8px 0 0}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
-.btn{border:0;border-radius:10px;padding:10px 18px;min-height:48px;font-weight:600;background:var(--ink);color:var(--bg)}
-.btn.g{background:var(--good)}.btn.h{background:var(--yel)}.btn.b{background:var(--bad)}.btn.u{background:var(--blue)}
-.btn.o{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn small{font-weight:400;opacity:.75;margin-left:6px}
-.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:12px}
-.toast{border-left:4px solid var(--pink);background:color-mix(in srgb,var(--pink) 12%,transparent);padding:8px 12px;border-radius:6px;margin:0}
-.panel{background:var(--board2);border:1px solid var(--line);border-radius:12px;padding:18px}
-.panel h2{font-size:20px;margin:0 0 6px}
-.ladder{display:flex;align-items:flex-end;gap:6px;height:200px;margin-top:12px}
-.step{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
-.step div{width:100%;border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--blue) 35%,var(--board));display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-weight:700;font-size:18px;transition:height .4s}
-.step:first-child div{background:var(--line)}.step:last-child div{background:var(--yel);color:var(--bg)}
-.step span{font-size:13px;color:var(--dim);margin-top:6px;white-space:nowrap}
-.note{font-size:14px;color:var(--dim);margin:10px 0 0}
-.how{margin:14px 0 0;padding-left:18px;font-size:14px;color:var(--dim)}
-.how li{margin:4px 0}
-.how b{color:var(--ink);font-weight:600}
-</style>
-<main class="wrap">
-<style>
 #guide{border:1px solid var(--line);border-radius:12px;background:var(--board2);margin:0 0 16px;font-size:16px}
 #guide summary{cursor:pointer;color:var(--blue);padding:11px 14px;font-weight:600;overflow-wrap:anywhere}
 #gTitle{font-size:17px}#guide[open]>summary{border-bottom:1px solid var(--line)}
@@ -207,7 +51,607 @@ details.why p{margin:8px 0 0}
 #guide figcaption{color:var(--dim);font-size:15px}#gScan{max-height:72vh}#gScan img{display:block;width:100%;cursor:zoom-in}#gScan img.zoom{width:max(170%,1050px);max-width:none;cursor:zoom-out}
 #gFile input{width:100%;padding:6px 0}#gFile summary{padding-inline:0}
 @media(max-width:550px){#gPage,#gFile{padding-inline:10px}#guide button{font-size:14px;padding:6px 9px}#guide .batch small{flex-basis:100%;padding-left:26px}#guide .gline{grid-template-columns:2.1em auto}#guide .drawings{grid-template-columns:1fr}#guide .gnav{gap:4px}}
+
+/* Shared tokens and accessible controls */
+:root{color-scheme:light;--bg:#f5f7fc;--board:#fff;--board2:#fff;--ink:#19233c;--dim:#5c6981;--muted:#778299;--line:#e1e6f0;--track:#eaedf7;--subtle:#f7f8fd;--brand:#454ee3;--soft:#edf0ff;--yb:#fff4de;--gb:#e2f7ee;--bb:#e2efff;--rb:#ffe9e9;--pink:#ac4182;--yel:#ae5b05;--blue:#2265be;--good:#087958;--bad:#be363c;--shade:0 4px 12px #202b5105,0 1px 2px #151e3e04;--shadow:0 14px 44px #1e2d5919;--r:20px;--navH:74px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101420;--board:#1a2030;--board2:#1a2030;--ink:#eff3ff;--dim:#bac4dc;--muted:#a8b4cf;--line:#30394e;--track:#313a55;--subtle:#212940;--brand:#acb6ff;--soft:#303961;--yb:#3b322c;--gb:#163b36;--bb:#1c345c;--rb:#492c3b;--pink:#f4a3d6;--yel:#ffd087;--blue:#8bc6ff;--good:#77e6be;--bad:#ff9b9b;--shade:0 4px 12px #0001;--shadow:0 14px 50px #0005}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:14px}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body:has(dialog[open]){overflow:hidden}
+h1,h2,h3,p,ul,figure{margin:0}
+h1,h2,h3,strong,b{line-height:1.35}
+h2{font-size:21px}
+h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,summary,select,input[type=date],input[type=file]{cursor:pointer;touch-action:manipulation}
+button{appearance:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;font-weight:600;line-height:1.35;transition:color .15s,background-color .15s,box-shadow .15s,border-color .15s,transform .15s}
+button:active:not(:disabled){transform:scale(.98)}
+button:disabled,select:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+select,input,textarea{background:var(--board);border:1px solid var(--line);border-radius:11px;min-height:44px;padding:9px 13px;font-size:16px}
+select{padding-right:26px;text-overflow:ellipsis}
+select:disabled{opacity:.65}
+input:focus,textarea:focus,select:focus{border-color:var(--brand)}
+.ico{width:20px;height:20px;flex:none;vertical-align:middle}
+.ib,.smallEdit{width:42px;height:42px;border-radius:12px;color:var(--dim);flex:none}
+.ib .ico{width:21px;height:21px}
+.smallEdit{width:34px;height:34px;margin-right:-6px}
+.smallEdit .ico{height:18px;width:18px}
+.ib[aria-expanded=true]{color:var(--brand);background:var(--soft)}
+#theme[aria-pressed=true] .ico-moon,#theme[aria-pressed=false] .ico-sun,#focusBtn[aria-pressed=true] .ico-maximize2,#focusBtn[aria-pressed=false] .ico-minimize2{display:none}
+.wrap{width:min(1184px,92%);margin-inline:auto}
+button.lnk,.lnk{color:var(--brand);font-size:15px;min-height:38px;gap:6px}
+.lnk .ico{width:16px;height:16px}
+.btn{min-height:46px;padding:10px 20px;border-radius:12px;background:#4954de;color:white;font-weight:600}
+.btn.o{background:var(--board);color:var(--ink);border:1px solid var(--line)}
+.btn.g{color:var(--good);background:var(--gb)}.btn.b{color:var(--bad);background:var(--rb)}
+.btn.h{color:var(--yel);background:var(--yb)}
+.note,.hint,.origin{color:var(--dim);font-size:15px;line-height:1.6}
+.note{margin-top:10px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.f{font-family:'STIX Two Text','Hind Siliguri','Noto Sans Bengali','DejaVu Sans',serif;line-height:1.55}
+.f sub,.f sup,.qname sub,.qname sup{font-size:.66em;line-height:0}
+#card,#qz,#pr,.weak,.nm,.vx,.opt,.qname,.note,.st,.rows li,.unit,.qans,#guide .gline,.formula,.hint,td,th{overflow-wrap:anywhere}
+::selection{color:white;background:#4261cb}
+/* App bar */
+.topline{background:var(--board);border-bottom:1px solid var(--line)}
+.top,.brand,.utilities,.tabs,.context,.pageTitle,.options,.railTitle,.questionLine,.dialogTitle{display:flex;align-items:center}
+.top{height:var(--navH);gap:24px;justify-content:space-between}
+.brand{gap:11px;white-space:nowrap}
+.mark{width:43px;height:43px;flex:none}
+.brand h1{font-size:23px;letter-spacing:-.45px}
+.tabs{height:100%;gap:clamp(7px,1.35vw,22px)}
+.tab{padding:0 8px;height:100%;position:relative;white-space:nowrap;color:var(--dim);font-size:16px;font-weight:600}
+.tab[aria-selected=true]{color:var(--brand)}
+.tab[aria-selected=true]::after{content:"";height:3px;border-radius:6px 6px 0 0;background:currentColor;position:absolute;bottom:-1px;width:100%;left:0}
+.utilities{gap:6px}
+.utilities .ib{color:var(--ink)}
+.shortName{display:none}
+.utilities #theme{position:relative}
+.utilities #theme:after{content:"";position:absolute;right:-4px;height:18px;width:1px;background:var(--line)}
+main.wrap{padding-block:30px 48px}
+.context{justify-content:space-between;gap:16px;margin-bottom:22px}
+.pageTitle{gap:18px;align-items:baseline;flex-wrap:wrap}
+#viewTitle{font-size:32px;line-height:1.35;letter-spacing:-.65px}
+#today{font-size:16px;color:var(--dim);position:relative;padding-left:18px}
+#today:before{content:"";position:absolute;width:1px;height:17px;background:var(--line);left:0;top:3px}
+#exEdit{background:var(--board);box-shadow:var(--shade);border:1px solid var(--line);border-radius:12px;font-size:15px;min-height:44px;padding:9px 15px;gap:5px;color:var(--dim);white-space:nowrap}
+#exEdit .ico{color:var(--brand);margin-right:5px;width:18px;height:18px}
+#exEdit .ico-pencilLine,#exEdit .ico-pencilline{color:var(--muted);margin:0 0 0 8px;width:15px;height:15px}
+#exDays,#exSuffix{font-weight:600;color:var(--ink)}
+.midDot{border-radius:50%;width:4px;height:4px;background:var(--muted);margin:0 3px}
+/* Study controls */
+.toolbar,#subj,.bar,.filterSummary{display:flex;align-items:center;gap:10px}
+.toolbar{justify-content:space-between;margin-bottom:22px}
+#subj,.bar{flex-wrap:wrap}
+.chip{background:var(--board);border:1px solid var(--line);box-shadow:var(--shade);color:var(--ink);padding:9px 17px;border-radius:12px;min-height:44px;white-space:nowrap}
+.chip[aria-pressed=true]{background:#4856e5;color:white;border-color:#4856e5;box-shadow:0 4px 10px #394bc21c}
+.chip[aria-pressed=true] .ico{color:currentColor}
+[data-k=p] .ico{color:#3484e8}
+[data-k=c] .ico{color:#ac69e0}
+[data-k=m] .ico{color:#ef8738}
+[data-k=i] .ico{color:#1dba93}
+#filtersButton{padding-inline:16px;font-size:15px;flex:none}
+#filtersButton .ico{height:18px;width:18px}
+#filtersButton .ico-chevrondown{width:15px;color:var(--dim)}
+#filtersButton[aria-expanded=true]{color:var(--brand);background:var(--soft);border-color:var(--brand)}
+#filtersButton[aria-expanded=true] .ico-chevrondown{transform:rotate(180deg)}
+#filterCount{font-weight:600;font-style:normal;background:#4754e3;color:white;border-radius:30px;font-size:13px;line-height:19px;width:19px}
+#filters{padding:18px 22px 10px;background:var(--board);border-radius:var(--r);border:1px solid var(--line);margin:-7px 0 22px}
+.pickers{display:grid;grid-template-columns:1.1fr 1.6fr .6fr;gap:14px}
+.pickers label,.add label,.prefs label{display:block;color:var(--dim);font-size:15px;font-weight:600;line-height:1.6}
+.pickers select{display:block;width:100%;color:var(--ink);margin-top:4px}
+.options{gap:16px;margin-top:8px;flex-wrap:wrap}
+#matches{font-size:15px;color:var(--dim);margin-right:auto}
+#applyFilters{padding-inline:10px}
+.filterSummary{flex-wrap:wrap;gap:4px 15px;justify-content:space-between;color:var(--dim);font-size:15px}
+.filterSummary:has(#clearFilter:not([hidden])),.filterSummary:has(#selected:not(:empty)){margin:-15px 0 12px}
+#selected{overflow-wrap:anywhere}
+#selected:empty{display:none}
+#clearFilter{font-size:14px;min-height:34px;margin-left:auto}
+.view,#guide[open]~.view,#guide:not([open]){display:none}
+.view.on{display:block}
+.grid,.prog{display:grid;grid-template-columns:minmax(0,2.17fr) minmax(300px,1fr);gap:24px;align-items:start}
+.panel,.frame{border:1px solid var(--line);background:var(--board);padding:24px;border-radius:var(--r);box-shadow:var(--shade)}
+/* Question surface */
+.flash{position:relative;border:0;isolation:isolate;border-radius:24px;display:flex;flex-direction:column;min-height:clamp(346px,28vw,388px);background:radial-gradient(ellipse at 3% 97%,#2447cb 0%,transparent 58%),radial-gradient(ellipse at 90% 10%,#7664f6 0%,transparent 68%),linear-gradient(125deg,#4056e1 0,#554fe1 75%,#5355e6);color:#fff;box-shadow:0 13px 28px -9px #263b9a42,inset 0 1px 0 #ffffff26;padding:0}
+.flash:before,.flash:after{content:'';position:absolute;border-radius:22px;top:90%;z-index:-2}
+.flash:before{inset:14px 26px -14px;background:#c7cffc;z-index:-3;clip-path:inset(calc(100% - 15px) 0 0 0)}
+.flash:after{inset:7px 13px -7px;background:#a5afff;clip-path:inset(calc(100% - 8px) 0 0 0)}
+[data-theme=dark] .flash{background:radial-gradient(ellipse at 84% 0,#584da9 0,transparent 65%),linear-gradient(130deg,#293f9c,#383797)}
+[data-theme=dark] .flash:after{background:#525aa3}
+[data-theme=dark] .flash:before{background:#323d76}
+.art{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:-1}
+.art:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at center,#fff3 .8px,transparent 1px) 0 0/18px 18px;mask-image:linear-gradient(125deg,#0005,transparent 48%,#0008)}
+.art svg{position:absolute;pointer-events:none}
+.orbit{top:0;right:0;width:37%}
+.wave{bottom:0;left:0;width:44%}
+#focusBtn{position:absolute;top:20px;right:22px;color:white;background:#ffffff10;border:1px solid #ffffff35;border-radius:12px;z-index:1}
+.flash :focus-visible{outline-color:white}
+.board{display:flex;flex-direction:column;align-items:stretch;gap:18px}
+#card{flex:1;padding:26px 30px 23px;gap:16px}
+.tag,.cardBase,.remain,.source,.tag span{display:flex;align-items:center}
+.tag{gap:10px;flex-wrap:wrap;font-size:14.5px;font-weight:600}
+.tag span{border-radius:9px;background:var(--soft);padding:5px 11px}
+#card .tag{min-height:34px;gap:14px;padding-right:42px;font-size:15px}
+#card .tag span{color:white;gap:7px;border-radius:28px;background:#ffffff24;padding:6px 13px}
+#card .tag .ico{width:18px;height:18px}
+#card .tag small{font-size:14px;color:#f1f4ff;display:flex;align-items:center;gap:8px}
+#card .tag small:before{content:'';width:6px;height:6px;border-radius:50%;background:#b7ffe3}
+.center{margin-block:auto;display:grid;justify-items:center;text-align:center;padding:12px clamp(8px,3%,30px);row-gap:16px}
+.center>.ico{width:45px;height:45px}
+.qname{font-size:clamp(24px,2.4vw,32px);font-weight:700;line-height:1.5}
+#card .qname{font-size:clamp(29px,2.8vw,40px);letter-spacing:-.35px;line-height:1.4;text-wrap:balance}
+#card .hint{font-size:17px;line-height:1.5;color:#eef0ff;display:flex;align-items:center;justify-content:center;gap:8px}
+#card .hint .ico{width:17px;height:17px}
+#card .btn{background:white;color:#3145bd}
+.cardBase{justify-content:space-between;gap:14px;font-size:14.5px;color:#f5f7ff}
+.chapterJump{font-weight:500;min-height:40px;margin:-7px 0 -7px -8px;gap:8px;text-align:left;padding:6px 8px;border-radius:10px}
+.chapterJump span{overflow-wrap:anywhere}
+.cardBase .ico{width:17px;height:17px}
+.chapterJump .ico-chevronright{width:14px}
+.remain{gap:8px;white-space:nowrap;flex:none}
+.formula,.cloze{font-size:clamp(27px,3.1vw,42px);font-weight:600;line-height:1.4;overflow-wrap:anywhere;color:#fff1b6;animation:arrive .2s ease-out}
+.cloze{color:#d6f6ff}
+#card:has(.formula) .qname,#card:has(.cloze) .qname{font-size:clamp(22px,2vw,26px)}
+#card .long,#card .text{font-size:clamp(21px,2vw,29px);line-height:1.6}
+#card .text{font-family:inherit}
+#card .vars{color:#fff;padding:10px 16px;background:#18296936;border-radius:12px;font-size:17px;line-height:1.6}
+#card:has(.formula) .center{row-gap:12px}
+.why,.ex{border:1px solid var(--line);border-radius:13px;padding:12px 16px;color:var(--brand);background:var(--subtle)}
+.why{color:white;border-color:#ffffff42;background:#ffffff13}
+.why summary,.ex summary{font-weight:600}
+.why p,.ex p{margin-top:8px}
+#response{margin-top:41px}
+.questionLine{justify-content:space-between;gap:14px;min-height:30px;margin-bottom:12px}
+.questionLine strong{font-size:18px;font-weight:600}
+.questionLine .lnk{min-height:30px;font-size:14px}
+.choices{display:grid;gap:14px}
+.choices.front{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choices.back{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice{background:var(--board);color:var(--ink);border-radius:16px;box-shadow:var(--shade);border:1px solid var(--line);min-height:74px;padding:14px 16px;gap:12px;font-size:17px;justify-content:flex-start}
+.choice .tile{display:grid;place-items:center;background:var(--tile);color:var(--tone);width:38px;height:38px;border-radius:12px;flex:none}
+.choice .ico{width:22px;height:22px;stroke-width:2.1}
+.yes{--tile:var(--gb);--tone:var(--good)}
+.guess{--tile:var(--yb);--tone:var(--yel)}
+.help{--tile:var(--soft);--tone:var(--brand)}
+.no{--tile:var(--rb);--tone:var(--bad)}
+.reveal{--tile:var(--bb);--tone:var(--blue);justify-content:center}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:0 5px;height:25px;line-height:1.2;border:1px solid var(--line);background:var(--subtle);color:var(--dim);border-radius:6px;font:500 14px 'Hind Siliguri','Noto Sans Bengali',sans-serif}
+.choice:not(.reveal) kbd{margin-left:auto}
+.acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toast,.notice{padding:12px 18px;border-radius:12px;background:var(--yb);color:var(--yel);margin-top:14px;font-size:15px}
+.notice{margin:0 0 16px}
+#qinfo,.meta{display:none}
+@keyframes arrive{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* Progress rail */
+.rail{display:grid;gap:18px}
+.rail .panel{padding:18px 23px}
+.railTitle{justify-content:space-between;gap:10px}
+.railTitle h2{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:600}
+.railTitle h2 .ico{color:var(--brand);height:21px;width:21px;stroke-width:2}
+.goal,.metrics{display:flex;align-items:center}
+.goal{gap:20px;margin:12px 0 18px}
+.gauge{height:80px;width:80px;display:grid;place-items:center;position:relative;flex:none}
+.gauge svg{position:absolute;inset:0;stroke-width:7;fill:none}
+#arc{transition:stroke-dasharray .24s}#arc[stroke-dasharray="0 100"]{stroke-linecap:butt}
+.gauge b{font-size:21px;color:var(--brand);font-weight:700}
+.goalTxt,.metrics>div{display:grid;align-content:center}
+.goalTxt strong{font-size:30px;line-height:1.3}
+.goalTxt span,.metrics span{font-size:15px;color:var(--dim)}
+.metrics{border-top:1px solid var(--line);padding-top:15px;align-items:stretch}
+.metrics>div{flex:1}
+.metrics>div+div{border-left:1px solid var(--line);padding-left:22px;flex:1.2}
+.metrics strong{font-size:22px;font-weight:600}
+.metrics>div:first-child strong{color:var(--brand)}
+.dimNum{color:var(--dim);font-size:16px;font-weight:500;margin-left:4px}
+.ladder{display:flex;align-items:stretch;gap:7px;height:106px;position:relative;margin-top:11px}
+.ladder:before{content:"";position:absolute;inset:22px 0 23px;background:repeating-linear-gradient(0deg,var(--track),var(--track) 1px,transparent 1px,transparent 48%)}
+.step{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;height:100%;padding:22px 0 24px}
+.step div{width:67%;max-width:37px;min-height:3px;border-radius:6px 6px 1px 1px;background:#a8b4ff;position:relative;display:flex;justify-content:center;transition:height .2s}
+.step:first-child div{background:#5662e8}
+.step:nth-child(3) div{background:#9999ee}
+.step:nth-child(4) div{background:#8aaff9}
+.step:nth-child(5) div{background:#74cbc4}
+.step:last-child div{background:#38b798}
+.step b{display:block;position:absolute;bottom:100%;line-height:1.4;padding-bottom:2px;white-space:nowrap;font-size:14px;font-weight:600;color:var(--ink)}
+.step span{font-size:13px;color:var(--dim);position:absolute;bottom:0;white-space:nowrap}
+#bookCard{background:linear-gradient(108deg,#e8edff,#ebebff);color:#273777;min-height:114px;position:relative;overflow:hidden;border-radius:var(--r);text-align:left;padding:22px 30% 22px 23px;justify-content:flex-start;border:1px solid #dee3ff}
+#bookCard strong{font-size:20px;font-weight:600;display:flex;gap:8px;align-items:center}
+#bookCard span span{display:block;font-weight:500;font-size:15px;color:#536496;margin-top:6px}
+#bookCard .ico{width:18px}
+.bookArt{position:absolute;right:10px;bottom:3%;height:93%;width:41%;pointer-events:none;transition:transform .25s}
+[data-theme=dark] #bookCard{background:linear-gradient(112deg,#25305c,#302e5b);color:#f1f1ff;border-color:#3e4778}
+[data-theme=dark] #bookCard span span{color:#bec6f4}
+body.focusView .topline,body.focusView :is(.context,.toolbar,.rail,.filterSummary,#filters){display:none}
+body.focusView main{max-width:880px;display:grid;min-height:100svh;align-content:center;padding-block:36px}
+body.focusView .grid{grid-template-columns:minmax(0,1fr)}
+body.focusView .flash{min-height:clamp(330px,57svh,620px)}
+/* Practice and quizzes */
+#pr,#qz{padding:5px;gap:18px}
+#pr .tag span,#qz .tag span{background:color-mix(in srgb,currentColor 9%,transparent)}
+.panel h2+.note{padding-top:8px}
+.bookmark{color:var(--dim);margin-top:-10px;font-size:15px}
+.prob{font-size:19px;line-height:1.6}
+.ex p{color:var(--ink)}
+.ex .sol,.sol,.unit,.pstat,.score,.weak .f{color:var(--brand)}
+.pstat{font-size:30px;font-weight:700}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ans input{width:12em;max-width:100%;font-size:18px}
+.ans .btn{flex:1 0 auto}
+.vars{border-radius:13px;background:var(--subtle);padding:14px 16px}
+.ex .f,.sol,.vars .f{font-size:18px}
+#qmode{margin-bottom:16px!important}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;counter-reset:q}
+.opt{border:1.5px solid var(--line);border-radius:14px;padding:14px;min-height:70px;font-size:18px;text-align:left;font-weight:500;justify-content:flex-start;gap:12px;counter-increment:q}
+.opt:before{display:grid;place-items:center;content:counter(q,upper-alpha);width:28px;height:28px;background:var(--subtle);border-radius:9px;color:var(--dim);flex:none;font:600 14px system-ui,sans-serif}
+.opt.ok{border-color:var(--good);background:var(--gb);color:var(--good)}
+.opt.no{border-color:var(--bad);background:var(--rb);color:var(--bad)}
+.opt.ok:before{background:var(--good);color:var(--board);content:"✓"}
+.opt.no:before{background:var(--bad);color:var(--board);content:"×"}
+.score{font-size:54px;line-height:1;font-weight:700}
+.wrong{padding-left:22px}
+.wrong li+li{margin-top:8px}
+#qhist:not(:empty){border-top:1px solid var(--line);padding-top:13px}
+#pr [style*="var(--yel)"],#qz [style*="var(--yel)"]{color:var(--brand)!important}
+#v-prac .panel,#v-quiz .panel{height:fit-content}
+#pr .tag+#pr .bookmark{color:var(--dim)}
+/* Library */
+.mine summary,.danger summary{color:var(--brand);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.mine summary{border:1px solid var(--line);background:var(--board);padding:10px 15px;border-radius:12px}
+.mine[open] summary .ico{transform:rotate(45deg)}
+.add{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.add input,.add select,.add textarea{width:100%;margin-top:5px}
+.add .full{grid-column:1/-1}
+.sym{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sym button{background:var(--subtle);border:1px solid var(--line);border-radius:9px;color:var(--brand);min-width:40px;min-height:40px;font-size:18px}
+.searchwrap{position:relative;margin-top:16px;display:flex;align-items:center}
+.searchwrap .ico{position:absolute;left:16px;color:var(--muted)}
+.search{width:100%;padding:14px 16px 14px 48px;border-radius:14px}
+.rows,.weak{list-style:none;padding:0;margin:10px 0 0}
+.rows{border:1px solid var(--line);border-radius:var(--r);background:var(--board);box-shadow:var(--shade)}
+.rows li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.65fr) auto;gap:8px 18px;align-items:center;padding:20px 24px}
+.rows li+li,.weak li+li{border-top:1px solid var(--line)}
+.nm{font-weight:600;font-size:17px}
+.nm i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px;vertical-align:1px}
+.origin{font-weight:400;font-size:14px;margin-top:3px}
+.fx{font-size:21px;color:var(--brand);overflow-wrap:anywhere}
+.vx{grid-column:1/-1;color:var(--dim);font-size:15px}
+.st{font-size:14px;color:var(--dim);display:flex;align-items:center;gap:8px}
+.del{border:1px solid var(--line);color:var(--bad);padding:9px 12px;border-radius:10px}
+#moreRows{display:flex;margin:18px auto}
+.prog{grid-template-columns:repeat(2,minmax(0,1fr))}
+.prog .ladder{height:200px}
+.sr{margin-top:20px}
+.sr b{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.sr b span,.key{color:var(--dim);font-size:14px;font-weight:500}
+.seg{display:flex;height:11px;border-radius:11px;overflow:hidden;background:var(--track);margin-top:8px}
+.seg i{display:block;height:100%}
+.key{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:6px}
+.weak li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 14px;padding:10px 0}
+.weak .f{font-size:18px}
+.danger{margin-top:20px;font-size:15px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
+.danger summary{color:var(--dim)}
+#rst button{background:var(--rb);color:var(--bad);border:none;margin-top:10px}
+/* Reading and settings */
+#guide[open]{border-color:var(--line);box-shadow:var(--shade);border-radius:var(--r);background:var(--board);padding:6px 10px}
+#guide>summary{min-height:50px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;color:var(--ink)}
+#guide>summary:after{content:"বন্ধ করো  ×";font-size:15px;color:var(--brand);white-space:nowrap}
+#guide summary{color:var(--brand)}
+#guide .batch summary{min-height:54px}
+#guide .gline{background:var(--subtle);padding:12px;border-radius:12px;line-height:1.5}
+#guide .gline b,#guide .qans strong,#guide a{color:var(--brand)}
+#guide .gline small{margin-top:4px}
+#guide .gline span{font-weight:600}
+#guide .wide{border-color:var(--line)}
+#guide th{background:var(--soft);color:var(--ink);z-index:2}
+#guide td:first-child{font-weight:600}
+#guide tr:nth-child(2n),#guide figure{background:var(--subtle)}
+#guide .covered tr.revealed td{background:var(--gb)}
+#guide .err{background:var(--yb);border-color:var(--yel);padding:10px 14px}
+#guide .qans{padding:15px 4px}
+#guide .gnav{padding-bottom:8px}
+#guide [data-study]{background:#4954de;color:white}
+#guide .qans strong{font-size:20px}
+#guide #gScan img{cursor:zoom-in}
+#guide #gScan img.zoom{cursor:zoom-out}
+#preferences{background:var(--board);color:var(--ink);border:none;border-radius:22px;box-shadow:var(--shadow);width:min(460px,93%);max-height:90dvh;padding:20px 25px 24px}
+#preferences::backdrop{background:#11173366;backdrop-filter:blur(4px)}
+.dialogTitle{justify-content:space-between;margin-bottom:13px}
+.dialogTitle .ib{margin-right:-8px}
+.prefs{display:grid;grid-template-columns:1fr minmax(0,1.45fr);align-items:center;gap:14px 8px}
+.prefs label{color:var(--ink)}
+.prefs input,.prefs select{width:100%;background:var(--subtle)}
+.backup{padding-block:16px;border-block:1px solid var(--line);margin:17px 0}
+.backup .btn{margin-top:12px;font-size:15px;color:var(--brand)}
+.backup .note{margin-top:5px}
+#backupMsg:empty{display:none}
+#bookInfo,.bookname{font-size:14px;color:var(--dim)}
+#prefsDone{margin-top:18px;width:100%}
+@media(hover:hover){
+ .tab:hover,.lnk:hover{color:var(--brand)}
+ .ib:hover,.smallEdit:hover,.sym button:hover{background:var(--soft);color:var(--brand)}
+ #focusBtn:hover,.chapterJump:hover{background:#ffffff29}
+ .chip:hover,.btn.o:hover,.opt:not(:disabled):hover,#exEdit:hover,.mine summary:hover{border-color:var(--brand)}
+ .choice:hover{border-color:var(--tone);box-shadow:0 6px 20px #27346d0d;transform:translateY(-2px)}
+ #bookCard:hover .bookArt{transform:rotate(4deg) translateY(-2px)}
+ .btn:not(.o):hover{background:#363fc7}
+ #card .btn:hover{color:#fff}
+}
+/* Small laptop and tablet */
+@media(max-width:1100px){
+ .wrap{width:94%}.tabs{gap:6px}.tab{padding:0 6px;gap:6px}.brand h1{font-size:21px}.top{gap:12px}.utilities{gap:2px}
+ .grid,.prog{gap:18px}.grid{grid-template-columns:minmax(0,2.1fr) minmax(282px,1fr)}
+ .choice{font-size:16px;padding:12px;gap:8px;min-height:68px}
+ .choices{gap:10px}.chip{padding-inline:13px}
+ .choice .tile{width:34px;height:34px}
+ #card{padding:23px}.rail .panel{padding:16px 19px}.rail{gap:16px}
+ #bookCard{padding-left:19px}.bookArt{width:39%;right:5px}
+ .step span{font-size:12px}
+}
+@media(max-width:970px){
+ kbd{display:none}.choice{justify-content:center}
+ .utilities .ib{width:39px}
+ .tabs .ico{width:17px;height:17px}.tab{font-size:15px}
+ .brand h1{font-size:20px}.brand{gap:7px}.mark{width:38px;height:38px}
+ .grid{grid-template-columns:minmax(0,1.9fr) minmax(270px,1fr)}
+ .toolbar,#subj{gap:7px}.chip{font-size:15px;gap:6px;padding-inline:12px}
+ .metrics>div+div{padding-left:13px}
+ #filtersButton .ico-chevrondown{display:none}
+}
+@media(max-width:860px){
+ :root{--navH:64px;--r:18px}
+ .wrap{width:calc(100% - 40px)}
+ .tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;height:auto;padding:7px max(10px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--board);border-top:1px solid var(--line);box-shadow:0 -4px 20px #1e254207}
+ .tab{font-size:14px;display:flex;flex-direction:column;height:54px;gap:5px;padding:4px 0;border-radius:13px}
+ .tabs .ico{width:21px;height:21px}
+ .tab[aria-selected=true]{background:var(--soft)}
+ .tab[aria-selected=true]:after,.utilities #theme:after{display:none}
+ main.wrap{padding-block:22px calc(100px + env(safe-area-inset-bottom))}
+ html{scroll-padding-bottom:calc(85px + env(safe-area-inset-bottom))}
+ .context,.toolbar{margin-bottom:18px}
+ #viewTitle{font-size:27px}
+ .pageTitle{gap:10px}#today{padding-left:10px;font-size:14px}
+ #exEdit{padding:8px 11px;font-size:14px}
+ .grid,.prog{grid-template-columns:minmax(0,1fr);gap:20px}
+ .rail{grid-template-columns:1fr 1fr;gap:14px}
+ .rail .daily{grid-row:1/3;display:flex;flex-direction:column;justify-content:space-evenly}
+ .goal{margin-block:12px}
+ .rail .panel{padding:14px 18px}
+ #bookCard{min-height:98px;padding-block:12px}.bookArt{right:8px}
+ .flash{min-height:315px;border-radius:20px}
+ #card .qname{font-size:29px}
+ .chapterJump{font-size:14px}
+ #response{margin-top:34px}.questionLine{margin-bottom:10px}
+ .filterSummary:has(#clearFilter:not([hidden])),.filterSummary:has(#selected:not(:empty)){margin:-9px 0 10px}
+ .choice{min-height:60px}
+ .panel,.frame:not(.flash){padding:18px}
+ .prefs{grid-template-columns:1fr minmax(0,1.7fr)}
+}
+@media(max-width:740px){
+ .toolbar{gap:7px}.chip{padding-inline:10px}
+ #filtersButton{width:44px;padding:0;position:relative}
+ #filtersButton span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #filterCount{position:absolute;right:-4px;top:-5px}
+ #subj{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;flex:1;gap:6px;padding-block:3px}
+ #subj .chip{padding:6px 0;min-height:56px;flex-direction:column;gap:3px;border-radius:11px;font-size:14px}
+ #subj .wideName{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #subj .shortName{display:inline}
+ #filtersButton{min-height:56px}
+ #subj .chip:focus-visible{outline-offset:-3px}
+ #subj .chip:first-child[aria-pressed=true]:focus-visible{outline-color:white}
+ .rows li{grid-template-columns:minmax(0,1fr);padding:16px 18px;gap:6px}
+ .rows .st{grid-row:4;justify-content:space-between}
+ #today{display:none}
+ .pickers{grid-template-columns:1fr 98px;gap:10px}
+ .pickers .chap{grid-row:2;grid-column:1/-1}
+ #filters{padding:14px;margin:-5px 0 18px}
+ .options{gap:6px 14px}
+ .qopts,.add{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+ :root{--navH:60px;--r:16px}
+ .wrap{width:calc(100% - 32px)}.top{gap:4px}
+ .utilities{gap:2px;margin-right:-7px}
+ .utilities .ib{height:42px;width:40px}
+ .utilities .ib .ico{width:20px;height:20px}
+ .brand h1{font-size:20px}.mark{width:36px;height:36px}
+ main.wrap{padding-top:20px}
+ .context{gap:5px;margin-bottom:10px}#viewTitle{font-size:24px}
+ #exEdit{font-size:13px;padding:6px 9px;min-height:36px;gap:4px;border-radius:10px}
+ #exEdit .ico{width:16px;height:16px;margin:0 2px 0 0}#exEdit .ico-pencilline,.examLong{display:none}
+ .toolbar,#subj{gap:5px}
+ #subj .chip{min-height:55px;font-size:13.5px}
+ #subj .ico{width:17px;height:17px}
+ .toolbar{margin-bottom:14px}
+ #filtersButton{width:40px;min-height:55px;border-radius:11px}
+ .filterSummary{font-size:14px}
+ .filterSummary #selected{flex:1}
+ #filters .options{gap:8px;font-size:14px}
+ #filters .lnk{font-size:14px}
+ #applyFilters{padding-inline:0}
+ .flash{min-height:clamp(286px,37svh,344px);border-radius:19px}
+ .flash:after{inset:6px 9px -6px;border-radius:18px}
+ .flash:before{inset:11px 19px -11px;border-radius:18px}
+ .orbit{width:49%}.wave{width:55%}
+ #card{padding:17px 17px 15px;gap:18px}
+ #card .tag{padding-right:36px;gap:10px}
+ #card .tag span{padding:5px 10px;font-size:13.5px}
+ #card .tag .ico{height:16px;width:16px}
+ #card .tag small{font-size:13px;gap:5px}
+ #card .tag small:before{width:5px;height:5px}
+ #focusBtn{width:36px;height:36px;right:15px;top:15px;border-radius:10px}
+ #focusBtn .ico{width:17px;height:17px}
+ .center{row-gap:12px;padding:8px 1px}
+ #card .qname{font-size:clamp(24px,6.5vw,29px);line-height:1.45;letter-spacing:-.25px}
+ #card:has(.formula) .qname,#card:has(.cloze) .qname{font-size:20px}
+ #card .hint{font-size:15px;line-height:1.4;gap:6px}
+ #card .hint .ico{width:15px;height:15px}
+ .formula,.cloze{font-size:25px}
+ #card .long,#card .text{font-size:21px}
+ #card .vars{font-size:16px;padding:10px 12px}
+ .cardBase,.chapterJump{font-size:13px;gap:8px}.chapterJump{padding:6px;gap:5px}
+ .cardBase .ico{width:15px;height:15px}.remain{gap:4px}
+ .chapterJump .ico-chevronright{display:none}
+ #response{margin-top:28px}.questionLine{margin-bottom:7px}
+ .questionLine strong{font-size:16px}
+ .choice{font-size:15px;border-radius:14px;gap:6px;min-height:80px;line-height:1.4;text-align:center;padding:10px 3px;flex-direction:column}
+ .choice .tile{width:34px;height:34px;border-radius:10px}
+ .choice .ico{width:20px;height:20px}
+ .choices{gap:9px}
+ .choices.hint .choice,.choices.back .choice{flex-direction:row;min-height:60px}
+ .rail{display:flex;flex-direction:column;gap:14px}
+ .rail .panel{padding:14px 17px}
+ .railTitle h2{font-size:17px}
+ .railTitle h2 .ico{width:19px;height:19px}
+ .rail .daily{display:grid;grid-template-columns:1.15fr 1fr;column-gap:8px;row-gap:9px}
+ .daily .railTitle{grid-column:1/-1}
+ .daily .goal{gap:10px;margin:0}
+ .gauge{width:58px;height:58px}.gauge b{font-size:16px}
+ .goalTxt strong,.metrics strong{font-size:19px}.dimNum{font-size:12px;margin-left:2px}
+ .goalTxt span,.metrics span{font-size:12.5px;line-height:1.35}
+ .metrics{border:0;padding:0;align-items:center;text-align:center}
+ .metrics>div+div{padding-left:5px}
+ .metrics>div{gap:4px}
+ .metrics>div:first-child{flex:.85}
+ .metrics>div:last-child{flex:1.25}
+ .steps{order:3}
+ #bookCard{min-height:100px;padding:18px}
+ #bookCard strong{font-size:18px}
+ .bookArt{right:10px;width:37%}
+ .panel,.frame:not(.flash){padding:16px}
+ #guide[open]{padding:2px}
+ #guide>summary{font-size:15px}
+ #guide .gline{padding:10px 8px;font-size:15px}
+ #guide .gnav button{font-size:15px}
+ #guide .batch summary{font-size:16px}
+ #guide .err{font-size:14px}
+ #guide .qans strong{font-size:19px}
+ #guide th,#guide td{padding:10px;min-width:78px}
+ #guide .qlist{max-height:70svh}
+ .prob{font-size:18px}
+ #qmode .chip{font-size:15px;min-height:44px}
+ #pr,#qz{padding:2px;gap:14px}
+ .ans input{flex:1 1 60%}
+ .ans .btn{padding:10px 12px}
+ .qname{font-size:22px}
+ .opt{font-size:17px;min-height:58px;padding:12px}
+ .prog .ladder{height:160px}.prog .sr{margin-top:16px}.sr b{gap:3px}
+ .fx{font-size:19px}
+ #preferences{padding:16px 18px 20px}
+}
+@media(max-width:400px){
+ #subj .chip{font-size:13px}
+ #subj:has([data-k=o]){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #subj:has([data-k=o]) .chip{min-height:40px;flex-direction:row;gap:5px}
+ .wrap{width:calc(100% - 24px)}
+ #exEdit{font-size:12.5px;padding-inline:7px}
+ #viewTitle{font-size:22px}
+ #card{padding:16px 14px}
+ .brand h1{font-size:18.5px}
+ .choices{gap:7px}.choice{font-size:14px}
+ .rail .daily{padding:12px;column-gap:5px}
+ .gauge{width:51px;height:51px}.gauge b{font-size:14px}
+ .goalTxt strong,.metrics strong{font-size:17px}
+ .goalTxt span,.metrics span{font-size:12px}
+ .daily .goal{gap:8px}
+ .tab{font-size:13px}
+ .tag{gap:6px}
+ #filters .options{gap:6px}
+ #matches{font-size:13px}
+}
+@media(max-width:350px){
+ .toolbar,#subj{gap:4px}
+ #subj .chip{font-size:12px}
+ #filters .options{display:grid;grid-template-columns:1fr auto}
+ #filters #matches{grid-column:1/-1}
+ #showGuide{justify-self:start}
+ .brand h1{font-size:17px}.mark{width:31px}.brand{gap:4px}
+ .utilities .ib{width:36px}
+ #exEdit .ico,#card .tag small{display:none}
+ .rail .daily{grid-template-columns:1fr}
+ .daily .goal{justify-content:center}
+ .metrics{padding-top:10px;border-top:1px solid var(--line)}
+ .choice{font-size:13px}
+ .choices.back .choice{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
+</head>
+<body>
+
+
+<header class="topline">
+  <div class="wrap top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <rect x="3" y="9" width="29" height="31" rx="7" transform="rotate(-13 17.5 24.5)" fill="#96a8fc"/>
+        <rect x="10" y="4" width="30" height="34" rx="7.5" transform="rotate(7 25 21)" fill="#4959e8" stroke="var(--board)" stroke-width="2"/>
+        <path d="M31 14H19l7 7-7 7h12" transform="rotate(7 25 21)" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+      </svg>
+      <h1>সূত্র মুখস্থ ইঞ্জিন</h1>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="পড়ার বিভাগ">
+      <button class="tab" role="tab" data-t="rev" aria-controls="v-rev" aria-selected="true"><svg class="ico ico-layers" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg>রিভিশন</button>
+      <button class="tab" role="tab" data-t="prac" aria-controls="v-prac" aria-selected="false"><svg class="ico ico-calculator" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>অনুশীলন</button>
+      <button class="tab" role="tab" data-t="quiz" aria-controls="v-quiz" aria-selected="false"><svg class="ico ico-listchecks" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg>কুইজ</button>
+      <button class="tab" role="tab" data-t="list" aria-controls="v-list" aria-selected="false"><svg class="ico ico-library" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>সব সূত্র</button>
+      <button class="tab" role="tab" data-t="prog" aria-controls="v-prog" aria-selected="false"><svg class="ico ico-chartnoaxescolumn" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/></svg>অগ্রগতি</button>
+    </nav>
+    <div class="utilities">
+      <button class="ib" id="bookToggle" aria-controls="guide" aria-expanded="false" aria-label="পৃষ্ঠা ধরে পড়ো" title="পৃষ্ঠা ধরে পড়ো"><svg class="ico ico-bookopen" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></button>
+      <button class="ib" id="theme" aria-label="ডার্ক মোড" title="ডার্ক মোড" aria-pressed="false"><svg class="ico ico-moon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="ico ico-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+      <button class="ib" id="openSettings" aria-haspopup="dialog" aria-label="পড়ার সেটিংস ও ব্যাকআপ" title="পড়ার সেটিংস ও ব্যাকআপ"><svg class="ico ico-settings" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+  </div>
+</header>
+<dialog id="preferences" aria-labelledby="prefTitle">
+  <div class="dialogTitle"><h2 id="prefTitle">পড়ার সেটিংস</h2><button class="ib" id="closePrefs" aria-label="বন্ধ করো"><svg class="ico ico-x" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+  <div class="prefs">
+    <label for="lvl">শ্রেণি</label>
+    <select id="lvl"><option value="">SSC + HSC</option><option value="s">শুধু SSC-র মৌলিক</option><option value="h">শুধু HSC</option></select>
+    <label for="lim">দিনে নতুন কার্ড</label>
+    <select id="lim"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select>
+    <label for="exDate">HSC পরীক্ষার তারিখ</label>
+    <input type="date" id="exDate">
+  </div>
+  <p class="note">পরীক্ষার দিন তুমি নিজে ঠিক করে দাও। কোনো পরিবর্তন করলে তা এই ব্রাউজারেই সেভ হয়।</p>
+  <section class="backup"><h3>ডেটা ব্যাকআপ</h3>
+    <p class="note">নিজের কার্ড, অগ্রগতি, কুইজের ফল আর সেটিংস একসঙ্গে JSON ফাইলে রাখো।</p>
+    <button class="btn o" id="backup"><svg class="ico ico-download" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>ব্যাকআপ ডাউনলোড করো</button>
+    <p class="note" id="backupMsg" role="status"></p>
+  </section>
+  <p class="bookname">QNA গাণিতিক সূত্রসমগ্র · HSC · ৫ম সংস্করণ</p>
+  <p id="bookInfo"></p>
+  <button class="btn" id="prefsDone">ঠিক আছে</button>
+</dialog>
+<main class="wrap">
+  <p id="storageNotice" class="notice" hidden role="alert"></p>
+  <div class="context">
+    <div class="pageTitle"><h2 id="viewTitle">আজকের রিভিশন</h2><span id="today"></span></div>
+    <button id="exEdit" aria-label="HSC পরীক্ষার তারিখ বদলাও" title="পরীক্ষার তারিখ বদলাও"><svg class="ico ico-calendardays" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg><span>HSC<span class="examLong"> পরীক্ষা</span></span><span class="midDot"></span><b id="exDays">–</b><span id="exSuffix">দিন বাকি</span><svg class="ico ico-pencilline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M13 21h8"/><path d="m15 5 4 4"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg></button>
+  </div>
+  <div class="toolbar">
+    <div id="subj" role="group" aria-label="বিষয়"></div>
+    <button type="button" class="chip" id="filtersButton" aria-expanded="false" aria-controls="filters"><svg class="ico ico-slidershorizontal" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg><span>ফিল্টার</span><i id="filterCount" hidden></i><svg class="ico ico-chevrondown" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+  <div id="filters" hidden>
+    <div class="pickers">
+      <label>পত্র ও সংগ্রহ<select id="paper" aria-label="পত্র ও সংগ্রহ"></select></label>
+      <label class="chap">অধ্যায়<select id="chapter" aria-label="অধ্যায়"></select></label>
+      <label>বইয়ের পৃষ্ঠা<select id="page" aria-label="বইয়ের পৃষ্ঠা"></select></label>
+    </div>
+    <div class="options"><span id="matches" aria-live="polite"></span><button class="lnk" id="showGuide"><svg class="ico ico-bookopen" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>পৃষ্ঠা ধরে পড়ো</button>
+      <button class="lnk" id="applyFilters"><svg class="ico ico-check" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>হয়েছে</button>
+    </div>
+  </div>
+  <div class="filterSummary"><span id="selected"></span><button type="button" class="lnk" id="clearFilter" hidden><svg class="ico ico-x" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>ফিল্টার মুছো</button></div>
+
 <details id="guide">
  <summary id="gTitle">পৃষ্ঠা ধরে পড়ো</summary>
  <div id="gPage"></div>
@@ -220,36 +664,92 @@ details.why p{margin:8px 0 0}
   <div id="gScan"></div>
  </details>
 </details>
-  <section class="view on" id="v-rev">
+  <section class="view on" id="v-rev" role="tabpanel" aria-label="রিভিশন">
     <div class="grid">
-      <div>
-        <div class="frame"><div class="board" id="card"></div></div>
+      <div class="review">
+        <div class="frame flash">
+          <div class="art" aria-hidden="true"><svg class="orbit" viewBox="0 0 300 225" fill="none">
+ <defs>
+  <linearGradient id="sat" x1=".1" y1="0" x2=".75" y2=".9"><stop stop-color="#fcfaff"/><stop offset=".44" stop-color="#c0c8ff"/><stop offset=".8" stop-color="#938cf8"/><stop offset="1" stop-color="#7269ea"/></linearGradient>
+  <linearGradient id="ringTint" x2="1" y2="0"><stop stop-color="#eeefff" stop-opacity=".5"/><stop offset="1" stop-color="#d9deff" stop-opacity=".18"/></linearGradient>
+  <path id="spark" d="M0-6C.9-1.3 1.4-.9 6 0 1.4.9.9 1.4 0 6-.9 1.4-1.4.9-6 0-1.4-.9-.9-1.4 0-6Z"/>
+ </defs>
+ <g transform="rotate(-32 224 43)" stroke="url(#ringTint)">
+  <ellipse cx="224" cy="43" rx="175" ry="43" stroke-width="1.2"/>
+  <ellipse cx="224" cy="43" rx="154" ry="55" opacity=".7"/>
+  <ellipse cx="224" cy="43" rx="204" ry="88" opacity=".7" stroke-dasharray="2 6"/>
+  <ellipse cx="224" cy="43" rx="222" ry="113" opacity=".46"/>
+  <circle cx="51" cy="49.5" r="7.5" stroke="none" fill="url(#sat)"/>
+  <circle cx="144" cy="90" r="3.7" fill="#ffdda0" stroke="none"/>
+ </g>
+ <use href="#spark" transform="translate(103 79) scale(1.25)" fill="#fff" opacity=".82"/>
+ <use href="#spark" transform="translate(41 58) scale(.65)" fill="#fff" opacity=".5"/>
+ <use href="#spark" transform="translate(258 154) scale(.74)" fill="#fff" opacity=".67"/>
+ <circle cx="79" cy="58" r="1.9" fill="#c3cbff"/>
+ <circle cx="224" cy="135" r="2.3" fill="#dbdcff"/>
+</svg>
+<svg class="wave" viewBox="0 0 334 166" fill="none">
+ <defs>
+  <linearGradient id="gr" x1=".1" y1=".65" x2=".92" y2=".4"><stop stop-color="white" stop-opacity=".18"/><stop offset="1" stop-color="white" stop-opacity=".01"/></linearGradient>
+  <pattern id="grids" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="white" stroke-width=".75"/></pattern>
+  <mask id="fade"><rect width="334" height="166" fill="url(#gr)"/></mask>
+ </defs>
+ <g transform="translate(-13 19) rotate(-13 118 96)" mask="url(#fade)"><rect width="334" height="166" fill="url(#grids)"/></g>
+ <g stroke="white" stroke-opacity=".28" transform="translate(-13 19) rotate(-13 118 96)">
+  <path d="M0 96H284l-6-3m6 3-6 3M72 150V13l-3 6m3-6 3 6"/>
+  <path d="M0 136C38 136 55 116 72 96S107 55 144 55 199 76 216 96 255 137 288 137" stroke-opacity=".44" stroke-width="1.5"/>
+  <path d="M144 55V96M72 55H144" stroke-dasharray="3 4"/>
+  <circle cx="144" cy="55" r="4" stroke="none" fill="#ffd99f"/><circle cx="216" cy="96" r="3" stroke="none" fill="#d3daff"/>
+ </g>
+ <use href="#spark" transform="translate(29 44) scale(.82)" fill="#fff" opacity=".57"/>
+ <use href="#spark" transform="translate(188 35) scale(.66)" fill="#fff" opacity=".8"/>
+</svg>
+</div>
+          <div class="board" id="card" aria-live="polite"></div>
+          <button class="ib" id="focusBtn" title="ফোকাস মোড" aria-label="ফোকাস মোড" aria-pressed="false"><svg class="ico ico-maximize2" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg><svg class="ico ico-minimize2" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>
+        </div>
+        <div id="response"></div>
         <div class="meta"><span id="qinfo"></span><span id="keys"></span></div>
       </div>
-      <aside class="panel">
-        <h2>রিভিশনের সিঁড়ি</h2>
-        <p class="note" style="margin:0">নিশ্চিত হয়ে ঠিক লিখলে সূত্র এক ধাপ ওঠে। ভুল হলে আজই আবার আসবে, ঠিক না হওয়া পর্যন্ত।</p>
-        <div class="ladder" id="lad1"></div>
-        <ul class="how">
-          <li><b>নিজে মনে করা:</b> চিনে ফেলার চেয়ে লিখে মনে করা বেশি টেকে।</li>
-          <li><b>আত্মবিশ্বাস:</b> নিশ্চিত হয়েও ভুল হলে সেটা পরে বেশি মনে থাকে।</li>
-          <li><b>ইঙ্গিত:</b> পুরোটা না এলে অংশ দেখে নিজে বাকিটা বের করো।</li>
-          <li><b>ছড়ানো রিভিশন:</b> ১, ৩, ৭, ১৪, ৩০ দিন পরপর।</li>
-        </ul>
+      <aside class="rail">
+        <section class="panel daily">
+          <div class="railTitle"><h2><svg class="ico ico-target" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>আজকের লক্ষ্য</h2><button class="smallEdit" id="goalEdit" aria-label="নতুন কার্ডের দৈনিক লক্ষ্য বদলাও" title="দৈনিক লক্ষ্য বদলাও"><svg class="ico ico-pencilline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M13 21h8"/><path d="m15 5 4 4"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg></button></div>
+          <div class="goal">
+            <div class="gauge" id="gauge"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" stroke="var(--track)"/><circle id="arc" cx="40" cy="40" r="34" stroke="var(--brand)" pathLength="100" stroke-dasharray="0 100" stroke-linecap="round" transform="rotate(-90 40 40)"/></svg><b id="percent">০%</b></div>
+            <div class="goalTxt"><strong id="newVal">০ / ১০</strong><span>নতুন কার্ড শুরু করেছ</span></div>
+          </div>
+          <div class="metrics"><div><strong id="dueN"></strong><span>আজ বাকি</span></div><div><strong id="masN"></strong><span>আয়ত্তে এসেছে</span></div></div>
+        </section>
+        <section class="panel steps">
+          <div class="railTitle"><h2><svg class="ico ico-chartcolumn" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>রিভিশনের ধাপ</h2>
+            <button class="smallEdit" id="toProgress" title="অগ্রগতি দেখো" aria-label="অগ্রগতি দেখো"><svg class="ico ico-arrowupright" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button></div>
+          <div class="ladder" id="lad1"></div>
+        </section>
+        <button id="bookCard" type="button"><span><strong>পৃষ্ঠা ধরে পড়ো <svg class="ico ico-arrowright" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></strong><span>১২৭ পৃষ্ঠা · ৫৪ অধ্যায়</span></span><svg class="bookArt" viewBox="0 0 162 116" fill="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="cover" x2="1" y2=".9"><stop stop-color="#8a9bff"/><stop offset="1" stop-color="#4550dd"/></linearGradient>
+  <linearGradient id="sheet" x2="1" y2="0"><stop stop-color="#f6f7ff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#bdc8ff"/></linearGradient>
+  <linearGradient id="sheet2" x2="1" y2="0"><stop stop-color="#b7c2ff"/><stop offset=".33" stop-color="#f7f9ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+ </defs>
+ <ellipse cx="90" cy="101" rx="56" ry="6" fill="#646bea" opacity=".12"/>
+ <g transform="rotate(-12 89 60)">
+  <path d="M23 29Q56 22 85 43Q117 22 149 29L151 91Q113 85 89 101L82 101Q53 85 21 91Z" fill="url(#cover)"/>
+  <path d="M28 25Q55 23 85 40Q120 21 143 25L146 84Q117 80 85 96Q58 81 26 84Z" fill="#b4c0fa"/>
+  <path d="M30 22Q62 20 85 40V94Q64 77 29 80Z" fill="#d5ddff"/>
+  <path d="M139 22Q109 18 85 40V94Q108 75 142 80Z" fill="#e4e8ff"/>
+  <path d="M36 17Q64 16 85 39V92Q64 72 34 73Z" fill="url(#sheet)" stroke="#c5d0ff"/>
+  <path d="M135 17Q108 16 85 39V92Q109 71 137 73Z" fill="url(#sheet2)" stroke="#d1d8ff"/>
+  <path d="M44 32Q61 33 75 45M44 40Q61 41 75 53M44 48Q61 49 75 61M44 56Q51 56 61 61M96 53Q109 41 127 40M96 61Q109 49 127 48M96 69Q109 57 127 56" stroke="#b2bdf7" stroke-linecap="round" stroke-width="2.6"/>
+  <path d="M112 21L113 45L120 38L126 41L125 18Z" fill="#ffac60"/>
+ </g>
+ <path d="M24 15l2 6 6 2-6 2-2 6-2-6-6-2 6-2zm119 66 1.5 4.5L149 87l-4.5 1.5L143 93l-1.5-4.5L137 87l4.5-1.5Z" fill="#8997ff"/>
+ <path d="M66 8V19M60.5 13.5H71.5" stroke="#fcaa51" stroke-linecap="round" stroke-width="2.7"/><circle cx="43" cy="13" r="2" fill="#9f9cef"/>
+</svg>
+</button>
       </aside>
     </div>
   </section>
 
-<style>
-.ex{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#0002}
-.ex summary{cursor:pointer;font-weight:600;color:var(--blue)}
-.ex p{margin:8px 0 0}
-.sol{color:var(--yel)}
-.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.ans input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:18px;min-height:48px;width:12em}
-.unit{font-size:18px;white-space:nowrap}
-.pstat{font-size:30px;line-height:1.1;color:var(--yel);font-weight:700}
-</style>
   <section class="view" id="v-prac">
     <div class="grid">
       <div class="frame"><div class="board" id="pr"></div></div>
@@ -262,17 +762,7 @@ details.why p{margin:8px 0 0}
     </div>
   </section>
 
-<style>
-.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(max-width:600px){.qopts{grid-template-columns:minmax(0,1fr)}}
-.opt{background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:56px;text-align:left;font-size:19px;color:var(--ink)}
-.opt:hover{border-color:var(--ink)}
-.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,transparent)}
-.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
-.prob{font-size:19px;line-height:1.55;margin:0}
-.score{font-size:64px;line-height:1;color:var(--yel);font-weight:700}
-.wrong{margin:8px 0 0;padding-left:20px}
-</style>
+
   <section class="view" id="v-quiz">
     <div class="grid">
       <div>
@@ -292,26 +782,9 @@ details.why p{margin:8px 0 0}
     </div>
   </section>
 
-<style>
-.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-@media(max-width:600px){.add{grid-template-columns:minmax(0,1fr)}}
-.add label{display:block;font-size:14px;color:var(--dim);margin-bottom:4px}
-.add input,.add textarea,.add select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
-.add .full{grid-column:1/-1}
-.sym{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.sym button{background:var(--board);border:1px solid var(--line);border-radius:8px;min-width:40px;min-height:40px;font-size:17px}
-.search{width:100%;background:var(--board2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;margin:4px 0 6px}
-.rows{list-style:none;padding:0;margin:0}
-.rows li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:6px 18px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
-@media(max-width:640px){.rows li{grid-template-columns:minmax(0,1fr)}}
-.rows .nm{font-weight:600}.rows .nm i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
-.rows .fx{font-size:20px;color:var(--yel);overflow-wrap:anywhere}
-.rows .vx{grid-column:1/-1;font-size:14px;color:var(--dim)}
-.st{font-size:13px;color:var(--dim);white-space:nowrap;display:flex;gap:8px;align-items:center}
-.del{background:none;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 10px;color:var(--bad)}
-</style>
+
   <section class="view" id="v-list">
-    <details class="mine" id="mine"><summary>নিজের সূত্র যোগ করো</summary>
+    <details class="mine" id="mine"><summary><svg class="ico ico-plus" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>নিজের সূত্র যোগ করো</summary>
     <form class="panel add" id="addf" autocomplete="off">
       <div><label for="a-n">সূত্রের নাম</label><input id="a-n" required placeholder="যেমন: আলোর বেগ"></div>
       <div><label for="a-s">বিষয়</label><select id="a-s"></select></div>
@@ -320,27 +793,14 @@ details.why p{margin:8px 0 0}
       <div class="full"><label for="a-v">প্রতীকের অর্থ ও একক (ইচ্ছা হলে)</label><textarea id="a-v" rows="2" placeholder="c = আলোর বেগ (m/s), ν = কম্পাঙ্ক, λ = তরঙ্গদৈর্ঘ্য"></textarea></div>
       <div class="full"><button class="btn" type="submit">যোগ করো</button> <span id="addmsg" class="note"></span></div>
     </form></details>
-    <label for="q" class="note" style="display:block;margin-top:20px">খুঁজে দেখো</label>
-    <input id="q" class="search" type="search" placeholder="নাম, সূত্র, অধ্যায় বা পৃষ্ঠা খোঁজো…">
+    <label for="q" class="sr-only">সূত্র খুঁজে দেখো</label>
+    <div class="searchwrap"><svg class="ico ico-search" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input id="q" class="search" type="search" placeholder="নাম, সূত্র, অধ্যায় বা পৃষ্ঠা খোঁজো…"></div>
     <p class="note" id="cnt"></p>
     <ul class="rows" id="rows"></ul>
     <button type="button" id="moreRows" class="btn o" hidden>আরও দেখো</button>
   </section>
 
-<style>
-.prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-@media(max-width:820px){.prog{grid-template-columns:minmax(0,1fr)}}
-.sr{margin:16px 0 0}
-.sr b{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
-.sr b span{font-weight:400;color:var(--dim)}
-.seg{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--line);margin-top:6px}
-.seg i{display:block;height:100%}
-.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin-top:14px}
-.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
-.weak{list-style:none;padding:0;margin:10px 0 0}
-.weak li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
-.weak .f{color:var(--yel)}
-</style>
+
   <section class="view" id="v-prog">
     <div class="prog">
       <div>
@@ -354,12 +814,58 @@ details.why p{margin:8px 0 0}
       </div>
       <div class="panel"><h2>রিভিশনের সিঁড়ি</h2><div class="ladder" id="lad2"></div>
         <p class="note">অগ্রগতি এই ব্রাউজারেই সেভ থাকে। অন্য ফোন বা ব্রাউজারে খুললে নতুন করে শুরু হবে।</p>
-        <div style="margin-top:14px" id="rst"></div>
+        <details class="danger"><summary>অগ্রগতি রিসেট</summary><p>রিসেট করলে সব বিষয়ের পড়ার ইতিহাস মুছে যাবে। নিজের তৈরি কার্ডগুলো থাকবে।</p><div id="rst"></div></details>
       </div>
     </div>
   </section>
 </main>
 
+<!-- Interface icons from Lucide.
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+•
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
 <script>
 {
 const SUB=[{k:'p',n:'পদার্থবিজ্ঞান',c:'var(--blue)'},{k:'c',n:'রসায়ন',c:'var(--pink)'},{k:'m',n:'গণিত',c:'var(--yel)'},{k:'i',n:'আইসিটি',c:'var(--good)'},{k:'o',n:'অন্যান্য',c:'var(--ink)'}];
@@ -512,10 +1018,33 @@ const now=new Date(),T=Math.round(new Date(now.getFullYear(),now.getMonth(),now.
 const dkey=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
 const dnum=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 let D={paper:'',ch:'',pg:'',cards:{},custom:[],day:T,intro:0,lim:10,sub:'',lvl:'',qh:[],pr:{},exam:dkey(T+180)};
-try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s)D=Object.assign(D,s)}catch(e){}
+let initialRecord=null,loadFailed=false;
+try{
+  initialRecord=localStorage.getItem(K);
+  if(initialRecord!==null){
+    const s=JSON.parse(initialRecord);
+    if(!s||typeof s!=='object'||Array.isArray(s)||('custom' in s&&!Array.isArray(s.custom))||('cards' in s&&(!s.cards||typeof s.cards!=='object'||Array.isArray(s.cards))))throw Error();
+    D=Object.assign(D,s);
+  }
+}catch(e){loadFailed=true}
+function warnSave(){
+ const box=document.getElementById('storageNotice');
+ box.hidden=false;box.textContent=loadFailed?'আগের ডেটা পড়া যায়নি। সেটি অক্ষত রাখতে সেভ বন্ধ আছে। সেটিংস থেকে ব্যাকআপ নাও।':'পরিবর্তন সেভ করা যায়নি। এই ট্যাব বন্ধ করার আগে সেটিংস থেকে ব্যাকআপ নাও।'
+}
 if(!D.pr)D.pr={};if(!D.exam)D.exam=dkey(T+180);
 if(D.day!==T){D.day=T;D.intro=0;D.extra=0}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const save=()=>{if(loadFailed)return;try{
+ const next=JSON.stringify(D);
+ if(next!==initialRecord){
+   if(localStorage.getItem(K)!==initialRecord){
+     const box=document.getElementById('storageNotice');
+     box.hidden=false;
+     box.textContent='অন্য ট্যাবে ডেটা বদলেছে। আগের কাজ বাঁচাতে এই ট্যাবে সেভ বন্ধ আছে। এখানকার পরিবর্তন রাখতে ব্যাকআপ নাও, তারপর রিলোড করো।';
+     return
+   }
+   localStorage.setItem(K,next);initialRecord=next
+ }
+}catch(e){warnSave()}};
 const ALL=B.map((b,i)=>({id:'b'+i,s:b[0],l:b[1],n:b[2],f:b[3],v:b[4],p:P[i]?{eq:P[i][0],es:P[i][1],pq:P[i][2],a:P[i][3],u:P[i][4],ps:P[i][5],yq:P[i][6],ya:P[i][7]}:null}));
 // বইয়ের মুদ্রিত পৃষ্ঠা ও সেই পৃষ্ঠার কার্ড নম্বর মিলে স্থায়ী আইডি। পুরোনো আইডি বদলাবে না।
 const papers={p1:'পদার্থবিজ্ঞান ১ম',p2:'পদার্থবিজ্ঞান ২য়',c1:'রসায়ন ১ম',c2:'রসায়ন ২য়',m1:'উচ্চতর গণিত ১ম',m2:'উচ্চতর গণিত ২য়',i1:'আইসিটি'};
@@ -564,6 +1093,102 @@ function cloze(f){
   if(words.length>2)return esc(words.slice(0,Math.floor(words.length/2)).join(' '))+' ▢▢';
   const chars=Array.from(s);return esc(chars.slice(0,Math.floor(chars.length/2)).join(''))+'▢▢'
 }
+const uiIcons={"Atom":"<svg class=\"ico ico-atom\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"1\"/><path d=\"M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z\"/><path d=\"M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z\"/></svg>","FlaskConical":"<svg class=\"ico ico-flaskconical\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/></svg>","Radical":"<svg class=\"ico ico-radical\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h3.28a1 1 0 0 1 .948.684l2.298 7.934a.5.5 0 0 0 .96-.044L13.82 4.771A1 1 0 0 1 14.792 4H21\"/></svg>","Cpu":"<svg class=\"ico ico-cpu\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20v2\"/><path d=\"M12 2v2\"/><path d=\"M17 20v2\"/><path d=\"M17 2v2\"/><path d=\"M2 12h2\"/><path d=\"M2 17h2\"/><path d=\"M2 7h2\"/><path d=\"M20 12h2\"/><path d=\"M20 17h2\"/><path d=\"M20 7h2\"/><path d=\"M7 20v2\"/><path d=\"M7 2v2\"/><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\"/></svg>","Shapes":"<svg class=\"ico ico-shapes\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"3.5\"/></svg>","LayoutGrid":"<svg class=\"ico ico-layoutgrid\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/></svg>","CircleCheckBig":"<svg class=\"ico ico-circlecheckbig\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.801 10A10 10 0 1 1 17 3.335\"/><path d=\"m9 11 3 3L22 4\"/></svg>","Undo2":"<svg class=\"ico ico-undo2\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/></svg>","BookOpen":"<svg class=\"ico ico-bookopen\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/></svg>","ChevronRight":"<svg class=\"ico ico-chevronright\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>","PenLine":"<svg class=\"ico ico-penline\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 21h8\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/></svg>","Check":"<svg class=\"ico ico-check\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg>","CircleHelp":"<svg class=\"ico ico-circlehelp\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/></svg>","Lightbulb":"<svg class=\"ico ico-lightbulb\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/></svg>","X":"<svg class=\"ico ico-x\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>","Layers":"<svg class=\"ico ico-layers\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/></svg>"};
+const subjectIcon={'':'LayoutGrid',p:'Atom',c:'FlaskConical',m:'Radical',i:'Cpu',o:'Shapes'};
+const ui=key=>uiIcons[key]||'';
+let uiTab='rev';
+function syncHead(){
+ const title={rev:'আজকের রিভিশন',prac:'অঙ্ক অনুশীলন',quiz:'কুইজ',list:'সব সূত্র',prog:'আমার অগ্রগতি'};
+ $('viewTitle').textContent=guide.open?'পৃষ্ঠা ধরে পড়ো':title[uiTab];
+ $('bookToggle').setAttribute('aria-expanded',String(guide.open));
+ $('selected').textContent=[D.pg?'পৃষ্ঠা '+bn(D.pg):'',D.ch?chapters[D.ch]:'',papers[D.paper]||({book:'বইয়ের কার্ড',old:'আগের কার্ড',custom:'নিজের কার্ড'})[D.paper]||'',!papers[D.paper]&&D.lvl?D.lvl.toUpperCase():''].filter(Boolean).join(' · ');
+ if(!$('selected').textContent&&D.sub)$('selected').textContent=sc(D.sub).n+' · '+$('matches').textContent;
+ const count=Number(!!D.paper)+Number(!!D.ch)+Number(!!D.pg);
+ $('filterCount').hidden=!count;$('filterCount').textContent=bn(count);
+}
+function goalStats(a){
+ const lim=Number(D.lim)+Number(D.extra||0), pct=Math.min(100,Math.round(100*D.intro/Math.max(1,lim)));
+ $('arc').setAttribute('stroke-dasharray',pct+' 100');$('percent').textContent=bn(pct)+'%';
+ $('newVal').textContent=bn(D.intro)+' / '+bn(lim);
+ $('exSuffix').hidden=dnum(D.exam)<T;
+ syncHead()
+}
+function toggleFilters(open){
+ $('filters').hidden=!open;
+ $('filtersButton').setAttribute('aria-expanded',String(open))
+}
+function focusMode(on){
+ document.body?.classList.toggle('focusView',on);
+ $('focusBtn').setAttribute('aria-pressed',String(on));
+ $('focusBtn').title=on?'ফোকাস মোড বন্ধ করো':'ফোকাস মোড';
+ if(typeof window!=='undefined')window.scrollTo(0,0)
+}
+function openGuide(p){
+ focusMode(false);toggleFilters(false);
+ if(p)setFilter({pg:String(p),ch:'',sub:'',paper:'book',lvl:'h'});
+ guide.open=true;renderGuide();syncHead()
+}
+function closeGuide(){
+ guide.open=false;syncHead();
+ if(typeof window!=='undefined')window.scrollTo(0,0)
+}
+function showPrefs(id){
+ $('preferences').showModal();if(id)$(id).focus()
+}
+function setTheme(mode){
+ const dark=mode==='dark';
+ document.documentElement?.setAttribute('data-theme',dark?'dark':'light');
+ $('theme').setAttribute('aria-pressed',String(dark));$('theme').title=dark?'লাইট মোড':'ডার্ক মোড';
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#111724':'#f5f7fc')
+}
+function exportBackup(){
+ try{
+  const data=loadFailed&&initialRecord?initialRecord:JSON.stringify(D,null,2);
+  const file=new Blob([data],{type:'application/json'}),link=document.createElement('a');
+  link.download='sutro-backup-'+dkey(T)+'.json';link.href=URL.createObjectURL(file);
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+  $('backupMsg').textContent='ব্যাকআপের ফাইলটি নিরাপদে রাখো।';
+ }catch(e){$('backupMsg').textContent='ফাইল তৈরি হয়নি। অন্য কোনো অ্যাপ দিয়ে খোলার আগে এই ট্যাব খোলা রাখো।'}
+}
+function configureUI(){
+ if(typeof window==='undefined')return;
+ try{setTheme(localStorage.getItem('sutro-look'))}catch{setTheme('light')}
+ $('theme').addEventListener('click',()=>{
+  const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  setTheme(theme);try{localStorage.setItem('sutro-look',theme)}catch{}
+ });
+ $('today').textContent=new Intl.DateTimeFormat('bn-BD',{weekday:'long',day:'numeric',month:'long'}).format(now);
+ $('openSettings').addEventListener('click',()=>showPrefs());
+ $('goalEdit').addEventListener('click',()=>showPrefs('lim'));
+ $('exEdit').addEventListener('click',()=>showPrefs('exDate'));
+ $('closePrefs').addEventListener('click',()=>$('preferences').close());
+ $('prefsDone').addEventListener('click',()=>$('preferences').close());
+ $('backup').addEventListener('click',exportBackup);
+ $('bookToggle').addEventListener('click',()=>guide.open?closeGuide():openGuide());
+ $('bookCard').addEventListener('click',()=>openGuide());
+ $('showGuide').addEventListener('click',()=>openGuide());
+ $('toProgress').addEventListener('click',()=>tab('prog'));
+ $('focusBtn').addEventListener('click',()=>focusMode(!document.body.classList.contains('focusView')));
+ $('filtersButton').addEventListener('click',()=>toggleFilters($('filters').hidden));
+ $('applyFilters').addEventListener('click',()=>{toggleFilters(false);$('filtersButton').focus()});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('preferences').open){
+   if(document.body.classList.contains('focusView'))focusMode(false);
+   else if(!$('filters').hidden)toggleFilters(false);
+   else if(guide.open)closeGuide()
+  }
+ });
+ document.querySelector('.tabs').addEventListener('keydown',e=>{
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+   e.preventDefault();const tabs=Array.from(document.querySelectorAll('.tab')),i=tabs.indexOf(e.target);
+   const t=tabs[e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length];
+   t.focus();t.click()
+ });
+ guide.addEventListener('toggle',()=>syncHead());
+ if(loadFailed)warnSave()
+}
+
 /* রিভিশন */
 let Q=[],ph='front',conf='',undo=null,toast='';
 function build(){const f=flt(),due=f.filter(c=>D.cards[c.id]&&D.cards[c.id].due<=T).sort((a,b)=>D.cards[a.id].due-D.cards[b.id].due);
@@ -574,33 +1199,53 @@ function stats(){const a=flt(),ex=dnum(D.exam)-T;
   $('matches').textContent=bn(a.length)+'টি কার্ড'+(D.lvl==='s'?' · SSC':D.lvl==='h'?' · HSC':'');
   const cnt=[0,0,0,0,0,0];a.forEach(c=>{const s=D.cards[c.id];if(!s)cnt[0]++;else cnt[Math.max(1,s.l)]++});
   const mx=Math.max(1,...cnt),lb=['নতুন','১ দিন','৩ দিন','৭ দিন','১৪ দিন','৩০ দিন'];
-  const h=cnt.map((n,i)=>`<div class="step"><div style="height:${Math.max(14,22+i*12+n/mx*30)}%">${bn(n)}</div><span>${lb[i]}</span></div>`).join('');
-  $('lad1').innerHTML=h;$('lad2').innerHTML=h}
+  const h=cnt.map((n,i)=>`<div class="step"><div style="height:${Math.max(3,n/mx*100)}%"><b>${bn(n)}</b></div><span>${lb[i]}</span></div>`).join('');
+  $('lad1').innerHTML=h;$('lad2').innerHTML=h;goalStats(a)}
 function tagH(c){
   const s=sc(c.s);
   return '<div class="tag" style="color:'+s.c+'"><span>'+(c.pg?papers[c.paper]:s.n)+'</span>'+(c.pg?'<span>পৃষ্ঠা '+bn(c.pg)+'</span>':c.l?'<span>'+(c.l==='s'?'SSC-র মৌলিক':'HSC')+'</span>':'')+(c.cu?'<span>নিজের</span>':'')+'</div>'+(c.pg?'<div class="bookmark">অধ্যায় '+bn(c.ch.split('.')[1])+' · '+esc(chapters[c.ch])+'</div>':'')
 }
 function whyH(c){return c.p&&c.p.yq?'<details class="why"><summary>ভেবে দেখো · '+c.p.yq+'</summary><p>'+c.p.ya+'</p></details>':''}
-function card(){const el=$('card'),tst=toast?`<p class="toast">${toast}</p>`:'';toast='';
-  if(!flt().length){
-    el.innerHTML='<div class="qname">এই বাছাইয়ে কোনো কার্ড নেই</div><p class="hint">ফিল্টার মুছে অন্য পত্র বা অধ্যায় বেছে নাও।</p>';
-    $('qinfo').textContent='';$('keys').textContent='';return
-  }
-  if(!Q.length){const left=flt().filter(c=>!D.cards[c.id]).length;
-    el.innerHTML=`${tst}<div class="qname">আজকের রিভিশন শেষ!</div><p class="hint">এই বাছাইয়ে আজকের নির্ধারিত কার্ড আর বাকি নেই। চাইলে সব সূত্র খুলে যেকোনো কার্ড পড়তে পারো।</p>
-    <div class="acts">${left?`<button class="btn" id="more">আরও ৫টি নতুন কার্ড (${bn(left)}টা বাকি)</button>`:''}<button class="btn o" id="gop">সব সূত্র দেখো</button>${undo?'<button class="btn o" id="und">আগেরটা ফেরাও</button>':''}</div>`;
-    $('qinfo').textContent='';$('keys').textContent='';return}
-  const c=Q[0],s=D.cards[c.id],ub=undo?'<button class="btn o" id="und">আগেরটা ফেরাও</button>':'';
-  let h=`${tst}${tagH(c)}<div class="qname">${c.n}</div>`;
-  if(ph==='front'){h+=`<p class="hint">উত্তরটা খাতায় লিখে ফেলো। তারপর বলো কতটা নিশ্চিত।</p>
-    <div class="acts"><button class="btn g" data-c="sure">নিশ্চিত জানি<small>১</small></button><button class="btn h" data-c="guess">অনুমান করছি<small>২</small></button><button class="btn u" data-c="hint">মনে আসছে না, ইঙ্গিত দাও<small>৩</small></button>${ub}</div>`;
-    $('keys').textContent='কীবোর্ড: ১ / ২ / ৩'}
-  else if(ph==='hint'){h+=`<div class="cloze f">${cloze(c.f)}</div><p class="hint">বাকি অংশটা নিজে মনে করে খাতায় লেখো।</p>
-    <div class="acts"><button class="btn" id="show">উত্তর মিলিয়ে দেখো<small>স্পেস</small></button>${ub}</div>`;$('keys').textContent='কীবোর্ড: স্পেস'}
-  else{h+=`<div class="formula f ${c.s==='i'?'text':plain(c.f).length>37?'long':''}">${c.f}</div>${c.v?`<p class="vars">${c.v}</p>`:''}${whyH(c)}
-    <p class="hint">তোমার লেখার সাথে মিলেছে?</p><div class="acts"><button class="btn g" data-g="1">ঠিক লিখেছি<small>১</small></button><button class="btn b" data-g="0">ভুল হয়েছে<small>২</small></button></div>`;
-    $('keys').textContent='কীবোর্ড: ১ = ঠিক, ২ = ভুল'}
-  el.innerHTML=h;$('qinfo').textContent=`বাকি ${bn(Q.length)}টা · ${s?(s.l>=1?'ধাপ '+bn(s.l):'আজ আবার দেখছ'):'নতুন কার্ড'}`}
+function card(){
+ const el=$('card'), responses=$('response');
+ const tst=toast?'<p class="toast" role="status">'+toast+'</p>':'';
+ toast='';responses.innerHTML='';$('qinfo').textContent='';$('keys').textContent='';
+ if(!flt().length){
+  el.innerHTML='<div class="center"><div class="qname">এই বাছাইয়ে কোনো কার্ড নেই</div><p class="hint">অন্য বিষয় বা অধ্যায় বেছে দেখো।</p><button class="btn" id="pickAll">সব কার্ড দেখো</button></div>';
+  return
+ }
+ if(!Q.length){
+  const left=flt().filter(c=>!D.cards[c.id]).length;
+  el.innerHTML='<div class="center">'+ui("CircleCheckBig")+'<div class="qname">আজকের রিভিশন শেষ!</div><p class="hint">এই বাছাইয়ের সব নির্ধারিত কার্ড পড়া হয়ে গেছে।</p></div>';
+  responses.innerHTML='<div class="acts done">'+(left?'<button class="btn" id="more">আরও ৫টি নতুন কার্ড · বাকি '+bn(left)+'</button>':'')+'<button class="btn o" id="gop">সব সূত্র দেখো</button>'+(undo?'<button class="btn o" id="und">'+ui("Undo2")+'আগেরটা ফেরাও</button>':'')+'</div>';
+  return
+ }
+ const c=Q[0],s=D.cards[c.id];
+ const label=s?(s.l>=1?'ধাপ '+bn(s.l):'আবার চেষ্টা'):'নতুন কার্ড';
+ const src=c.pg?'<button class="chapterJump" data-source="'+c.pg+'" title="বইয়ের পৃষ্ঠা খোলো">'+ui("BookOpen")+'<span>'+esc(chapters[c.ch])+' · পৃষ্ঠা '+bn(c.pg)+'</span>'+ui("ChevronRight")+'</button>':'<span class="source">'+(c.cu?'নিজের কার্ড':c.l==='s'?'SSC · মৌলিক সূত্র':'HSC')+'</span>';
+ const gradeBtn=(attr,name,icon,key,cl)=>'<button type="button" class="choice '+cl+'" '+attr+'><span class="tile">'+ui(icon)+'</span><span>'+name+'</span><kbd>'+key+'</kbd></button>';
+ let h='<div class="tag"><span>'+ui(subjectIcon[c.s]||'Shapes')+(c.pg?papers[c.paper]:sc(c.s).n)+'</span><small>'+label+'</small></div>';
+ h+='<div class="center"><h3 class="qname">'+c.n+'</h3>';
+ let controls='',ask='';
+ if(ph==='front'){
+  h+='<p class="hint">'+ui('PenLine')+'উত্তরটা মনে করে খাতায় লেখো</p>';
+  ask='কতটা নিশ্চিত?';
+  controls=gradeBtn('data-c="sure"','নিশ্চিত জানি','Check','১','yes')+gradeBtn('data-c="guess"','অনুমান করছি','CircleHelp','২','guess')+gradeBtn('data-c="hint"','ইঙ্গিত দাও','Lightbulb','৩','help');
+ }else if(ph==='hint'){
+  h+='<div class="cloze f">'+cloze(c.f)+'</div><p class="hint">বাকি অংশটা মনে করার চেষ্টা করো।</p>';
+  ask='ইঙ্গিত দেখে মনে পড়েছে?';
+  controls=gradeBtn('id="show"','উত্তর মিলিয়ে দেখো','BookOpen','স্পেস','reveal');
+ }else{
+  h+='<div class="formula f '+(c.s==='i'?'text':plain(c.f).length>37?'long':'')+'">'+c.f+'</div>'+(c.v?'<p class="vars">'+c.v+'</p>':'')+whyH(c);
+  ask='তোমার উত্তরের সঙ্গে মিলেছে?';
+  controls=gradeBtn('data-g="1"','ঠিক লিখেছি','Check','১','yes')+gradeBtn('data-g="0"','ভুল হয়েছে','X','২','no');
+ }
+ el.innerHTML=h+'</div><div class="cardBase">'+src+'<span class="remain">'+ui('Layers')+'বাকি '+bn(Q.length)+'টি</span></div>';
+ responses.innerHTML='<div class="questionLine"><strong>'+ask+'</strong>'+(undo&&ph!=='back'?'<button type="button" class="lnk" id="und">'+ui('Undo2')+'আগেরটা ফেরাও</button>':'')+'</div><div class="choices '+ph+'">'+controls+'</div>'+tst;
+ $('qinfo').textContent='বাকি '+bn(Q.length)+'টি · '+label;
+ $('keys').textContent=ph==='hint'?'স্পেস চাপলে উত্তর দেখাবে':ph==='front'?'১, ২, ৩ দিয়েও বেছে নিতে পারো':'১ দিয়ে ঠিক আর ২ দিয়ে ভুল চিহ্নিত করো';
+}
+
 function grade(ok){const c=Q[0];if(!c)return;const o=D.cards[c.id];
   undo={id:c.id,o:o?{...o}:null,intro:D.intro,Q:Q.slice()};if(!o)D.intro++;
   let l=o?o.l:0;const n={...(o||{w:0})};
@@ -610,11 +1255,16 @@ function grade(ok){const c=Q[0];if(!c)return;const o=D.cards[c.id];
     Q.shift();Q.splice(Math.min(3,Q.length),0,c)}
   D.cards[c.id]=n;ph='front';conf='';save();stats();card()}
 function back(){if(!undo)return;if(undo.o)D.cards[undo.id]=undo.o;else delete D.cards[undo.id];D.intro=undo.intro;Q=undo.Q;undo=null;ph='front';conf='';save();stats();card()}
-$('card').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+function cardAction(e){const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.source){openGuide(b.dataset.source);return}
+  if(b.id==='pickAll'){setFilter({sub:'',paper:'',ch:'',pg:'',lvl:''});return}
   if(b.dataset.c){conf=b.dataset.c;ph=conf==='hint'?'hint':'back';card()}
   else if(b.id==='show'){ph='back';card()}else if(b.dataset.g)grade(b.dataset.g==='1');else if(b.id==='und')back();
-  else if(b.id==='more'){D.extra=(D.extra||0)+5;save();build();stats();card()}else if(b.id==='gop')tab('list')});
-document.addEventListener('keydown',e=>{if(!$('v-rev').classList.contains('on')||e.target.closest?.('#guide')||/INPUT|TEXTAREA|SELECT|SUMMARY/.test(e.target.tagName)||!Q.length||e.ctrlKey||e.metaKey||e.altKey)return;
+  else if(b.id==='more'){D.extra=(D.extra||0)+5;save();build();stats();card()}else if(b.id==='gop'){focusMode(false);tab('list')}
+}
+$('card').addEventListener('click',cardAction);
+$('response').addEventListener('click',cardAction);
+document.addEventListener('keydown',e=>{if(guide.open||$('preferences').open||e.repeat||!$('v-rev').classList.contains('on')||e.target.closest?.('#guide')||/INPUT|TEXTAREA|SELECT|SUMMARY/.test(e.target.tagName)||!Q.length||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.replace(/[১২৩]/,d=>'১২৩'.indexOf(d)+1);
   if(ph==='front'&&/^[123]$/.test(k)){conf=['sure','guess','hint'][k-1];ph=conf==='hint'?'hint':'back';card()}
   else if(ph==='hint'&&e.key===' '){e.preventDefault();ph='back';card()}
@@ -683,10 +1333,10 @@ function qdraw(){const el=$('qz');if(!QZ)return;
     <div class="acts"><button class="btn" id="qn">নতুন রাউন্ড</button>${QZ.wr.length?'<button class="btn o" id="qr">রিভিশনে যাও</button>':''}</div>`;return}
   const q=QZ.qs[QZ.i],head=`<p class="hint">প্রশ্ন ${bn(QZ.i+1)}/${bn(QZ.qs.length)} · `;
   if(q.m==='app')el.innerHTML=`${tagH(q.c)}${head}এই সমস্যা সমাধানে মূলত কোন সূত্র লাগবে?</p><p class="prob">${q.c.p.pq}</p>
-    <div class="qopts">${q.o.map((o,j)=>`<button class="opt f" data-j="${j}">${o.f}</button>`).join('')}</div><div id="qfb"></div>`;
+    <div class="qopts">${q.o.map((o,j)=>`<button class="opt f" data-j="${j}"><span>${o.f}</span></button>`).join('')}</div><div id="qfb"></div>`;
   else el.innerHTML=`${tagH(q.c)}${head}${q.m==='nf'?'সঠিক উত্তর বাছো':'এটি কোনটির উত্তর?'}</p>
    <div class="qname ${q.m==='fn'?'f':''}" style="${q.m==='fn'?'color:var(--yel)':''}">${q.m==='nf'?q.c.n:q.c.f}</div>
-   <div class="qopts">${q.o.map((o,j)=>`<button class="opt ${q.m==='nf'?'f':''}" data-j="${j}">${q.m==='nf'?o.f:o.n}</button>`).join('')}</div><div id="qfb"></div>`}
+   <div class="qopts">${q.o.map((o,j)=>`<button class="opt ${q.m==='nf'?'f':''}" data-j="${j}"><span>${q.m==='nf'?o.f:o.n}</span></button>`).join('')}</div><div id="qfb"></div>`}
 $('qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='qn')return newQuiz();if(b.id==='qr'){build();stats();card();return tab('rev')}
   if(b.id==='qnext'){QZ.i++;QZ.ans=0;if(QZ.i>=QZ.qs.length){D.qh=[{s:QZ.ok,n:QZ.qs.length}].concat(D.qh||[]).slice(0,5);save();hist()}return qdraw()}
@@ -739,14 +1389,15 @@ function prog(){$('subs').innerHTML=SUB.map(s=>{const c=flt().filter(x=>x.s===s.
   $('rst').innerHTML='<button class="btn o" id="rs">সব অগ্রগতি মুছে নতুন করে শুরু</button>'}
 $('weakAct').addEventListener('click',e=>{if(e.target.id!=='wnow')return;weakList().forEach(c=>{D.cards[c.id].due=T});save();build();stats();card();tab('rev')});
 $('rst').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='rs'){b.id='rs2';b.textContent='নিশ্চিত? আবার চাপো';return}
+  if(b.id==='rs'){b.id='rs2';b.textContent='নিশ্চিতভাবে মুছতে আবার চাপো';setTimeout(()=>{if(b.id==='rs2'){b.id='rs';b.textContent='সব অগ্রগতি মুছে নতুন করে শুরু'}},4500);return}
+  if(b.id!=='rs2')return;
   D.cards={};D.intro=0;D.extra=0;D.qh=[];D.pr={};undo=null;save();refresh();hist()});
 
 /* ফিল্টার, তারিখ ও ট্যাব */
 function chips(){
   const choices=SUB.filter(s=>s.k!=='o'||D.custom.some(c=>c.s==='o'));
   if(D.sub&&!choices.some(s=>s.k===D.sub))D.sub='';
-  $('subj').innerHTML=[{k:'',n:'সব বিষয়'}].concat(choices).map(s=>'<button class="chip" data-k="'+s.k+'" aria-pressed="'+(D.sub===s.k)+'">'+(s.c?'<i style="background:'+s.c+'"></i>':'')+s.n+'</button>').join('');
+  $('subj').innerHTML=[{k:'',n:'সব বিষয়'}].concat(choices).map(s=>'<button class="chip" data-k="'+s.k+'" aria-pressed="'+(D.sub===s.k)+'">'+ui(subjectIcon[s.k])+'<span class="wideName">'+s.n+'</span><span class="shortName" aria-hidden="true">'+({'':'সব',p:'পদার্থ'}[s.k]||s.n)+'</span>'+'</button>').join('');
 }
 function pickerOptions(){
   const opt=(k,n)=>'<option value="'+k+'">'+esc(n)+'</option>';
@@ -799,9 +1450,9 @@ $('page').addEventListener('change',e=>setFilter({pg:e.target.value}));
 $('clearFilter').addEventListener('click',()=>setFilter({sub:'',paper:'',ch:'',pg:'',lvl:''}));
 $('lim').value=String(D.lim);if($('lim').value!==String(D.lim)){const o=document.createElement('option');o.textContent=D.lim;$('lim').append(o);$('lim').value=String(D.lim)}
 $('lim').addEventListener('change',e=>{D.lim=+e.target.value;D.extra=0;save();refresh()});
-$('exEdit').addEventListener('click',()=>{$('exBox').hidden=!$('exBox').hidden;if(!$('exBox').hidden)$('exDate').focus()});
+
 $('exDate').addEventListener('change',e=>{if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){D.exam=e.target.value;save();stats()}});
-function tab(t){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+function tab(t){uiTab=t;focusMode(false);closeGuide();toggleFilters(false);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   if(t==='quiz'&&(!QZ||QZ.i>=QZ.qs.length))newQuiz();if(t==='prac'&&!PC){PC=pickP();pdraw()}if(t==='list')list();if(t==='prog')prog()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)tab(b.dataset.t)});
@@ -936,7 +1587,7 @@ $('privateFile').addEventListener('change',async e=>{
 const gButton=(p,t)=>'<button type="button" data-go="'+p+'">'+t+'</button>';
 function gIndex(){
  const totals=Object.values(guideInfo).reduce((n,a)=>n+a.new,0);
- let h='<h2>১২৭ পৃষ্ঠার হিসাব</h2><p>'+bn(book.length-totals)+'টি আগের কার্ড ও '+bn(totals)+'টি নতুন কার্ড। প্রতিটি ভাগ খুলে পৃষ্ঠা বেছে নাও।</p><p>সংখ্যা কার্ডের হিসাব। এক কার্ডে একাধিক সূত্র বা শর্ত থাকতে পারে। অন্য পৃষ্ঠা থেকে দেখানো কার্ড একবারই গোনা হয়েছে। বইয়ের সারণির অংশ ও চিত্রের সংখ্যা প্রাথমিক গণনা। একই ছকের ধারাবাহিক অংশ আলাদা পৃষ্ঠায় পড়তে পারে।</p>';
+ let h='<h2>১২৭ পৃষ্ঠার হিসাব</h2><p>'+bn(book.length-totals)+'টি আগের কার্ড ও '+bn(totals)+'টি নতুন কার্ড। প্রতিটি ভাগ খুলে পৃষ্ঠা বেছে নাও।</p><p>একটি কার্ডে একাধিক সূত্র বা শর্ত থাকতে পারে। অন্য পৃষ্ঠা থেকে দেখানো কার্ড একবারই গোনা হয়েছে। ছক ও চিত্রের গণনা আনুমানিক।</p>';
  for(let a=1;a<=127;a+=10){
   const b=Math.min(127,a+9);
   let old=0,fresh=0,countT=0,countF=0,links='',countNotes=0;
@@ -958,7 +1609,7 @@ function gTable([title,rows]){
 }
 function renderGuide(){
  const p=+D.pg,x=guideInfo[p];
- $('gTitle').textContent=x?'পৃষ্ঠা '+bn(p)+' · সূত্র, চিত্র ও সারণি':'পৃষ্ঠা ধরে পড়ো · ১৩ ভাগের হিসাব, চিত্র ও সারণি';
+ $('gTitle').textContent=x?'পৃষ্ঠা '+bn(p)+' · সূত্র, চিত্র ও সারণি':'সূচি · ১৩ ভাগের হিসাব, চিত্র ও সারণি';
  if(!guide.open){$('gPage').innerHTML='';return}
  showScan();
  if(!x){$('gPage').innerHTML=gIndex();return}
@@ -997,7 +1648,7 @@ $('gPage').addEventListener('keydown',e=>{if(e.target.tagName==='TR'&&[' ','Ente
 if(query.get('audit')==='1') Object.assign(D,{pg:'',ch:'',sub:'',paper:'book',lvl:'h'});
 if(query.get('audit')==='1'||query.get('guide')==='1')guide.open=true;
 
-chips();pickerOptions();save();refresh();hist();
+chips();pickerOptions();save();refresh();hist();configureUI();
 }
 </script>
 <script>
