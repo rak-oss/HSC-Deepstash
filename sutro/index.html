@@ -621,6 +621,15 @@ body.focusView .flash{min-height:clamp(330px,57svh,620px)}
     <input type="date" id="exDate">
   </div>
   <p class="note">শুরুতে ১৮০ দিন ধরে হিসাব দেখায়। তোমার পরীক্ষার তারিখ বসিয়ে নাও। পরিবর্তনগুলো এই ব্রাউজারেই সেভ হয়।</p>
+  <section class="backup" aria-labelledby="cloudTitle"><h3 id="cloudTitle">ক্লাউড সিঙ্ক</h3>
+    <p class="note" id="cloudStatus" role="status">ক্লাউড সিঙ্ক লোড হচ্ছে। ইন্টারনেট প্রয়োজন।</p>
+    <button type="button" class="btn o" id="cloudLogin" disabled>Google দিয়ে সিঙ্ক চালু করো</button>
+    <button type="button" class="btn o" id="cloudSync" hidden disabled>এখন সিঙ্ক করো</button>
+    <button type="button" class="btn o" id="cloudLogout" hidden>সাইন আউট</button>
+    <button type="button" class="btn o" id="cloudDownload" hidden>ক্লাউডের ব্যাকআপ নামাও</button>
+    <button type="button" class="btn o" id="cloudRecovery" hidden>সিঙ্কের আগের লোকাল ব্যাকআপ নামাও</button>
+    <p class="note">সিঙ্কে অগ্রগতি, নিজের কার্ড ও কুইজের ফল যায়। ফিল্টার ও সেটিংস ডিভাইসভিত্তিক। ক্লাউড থেকে নতুন অগ্রগতি নিলে বর্তমান প্রশ্ন আবার শুরু হতে পারে।</p>
+  </section>
   <section class="backup"><h3>ডেটা ব্যাকআপ</h3>
     <p class="note">নিজের কার্ড, অগ্রগতি, কুইজের ফল আর সেটিংস একসঙ্গে JSON ফাইলে রাখো।</p>
     <button class="btn o" id="backup"><svg class="ico ico-download" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>ব্যাকআপ ডাউনলোড করো</button>
@@ -632,6 +641,7 @@ body.focusView .flash{min-height:clamp(330px,57svh,620px)}
 </dialog>
 <main class="wrap">
   <p id="storageNotice" class="notice" hidden role="alert"></p>
+  <p id="cloudNotice" class="notice" hidden role="status"><span id="cloudNoticeText"></span> <button type="button" class="chip" id="cloudOpen">সিঙ্ক</button></p>
   <div class="context">
     <div class="pageTitle"><h2 id="viewTitle">আজকের রিভিশন</h2><span id="today"></span></div>
     <button id="exEdit" aria-label="HSC পরীক্ষার তারিখ বদলাও" title="পরীক্ষার তারিখ বদলাও"><svg class="ico ico-calendardays" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg><span>HSC<span class="examLong"> পরীক্ষা</span></span><span class="midDot"></span><b id="exDays">–</b><span id="exSuffix">দিন বাকি</span><svg class="ico ico-pencilline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M13 21h8"/><path d="m15 5 4 4"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg></button>
@@ -1042,7 +1052,7 @@ const save=()=>{if(loadFailed)return;try{
      box.textContent='অন্য ট্যাবে ডেটা বদলেছে। আগের কাজ বাঁচাতে এই ট্যাবে সেভ বন্ধ আছে। এখানকার পরিবর্তন রাখতে ব্যাকআপ নাও, তারপর রিলোড করো।';
      return
    }
-   localStorage.setItem(K,next);initialRecord=next
+   localStorage.setItem(K,next);initialRecord=next;window.dispatchEvent(new Event('sutro-progress-changed'))
  }
 }catch(e){warnSave()}};
 const ALL=B.map((b,i)=>({id:'b'+i,s:b[0],l:b[1],n:b[2],f:b[3],v:b[4],p:P[i]?{eq:P[i][0],es:P[i][1],pq:P[i][2],a:P[i][3],u:P[i][4],ps:P[i][5],yq:P[i][6],ya:P[i][7]}:null}));
@@ -1650,7 +1660,37 @@ if(query.get('audit')==='1') Object.assign(D,{pg:'',ch:'',sub:'',paper:'book',lv
 if(query.get('audit')==='1'||query.get('guide')==='1')guide.open=true;
 
 chips();pickerOptions();save();refresh();hist();configureUI();
+// Keep the old localStorage key and all existing progress fields unchanged.
+window.sutroSyncBridge = {
+  read() {
+    if(loadFailed || localStorage.getItem(K)!==initialRecord || JSON.stringify(D)!==initialRecord)
+      throw new Error('local-unsaved');
+    return {raw:initialRecord,data:JSON.parse(initialRecord),today:T};
+  },
+  apply(progress,expectedRaw) {
+    if(loadFailed || localStorage.getItem(K)!==expectedRaw ||
+       initialRecord!==expectedRaw || JSON.stringify(D)!==expectedRaw) return false;
+    const fields=['cards','custom','pr','qh','day','intro','extra'];
+    const next={...D};fields.forEach(k=>next[k]=progress[k]);
+    // Store the full previous state first; on storage failure never replace the record.
+    try {
+      localStorage.setItem('sutro-cloud-recovery-v1',expectedRaw);
+      if(localStorage.getItem(K)!==expectedRaw) return false;
+      const raw=JSON.stringify(next);
+      localStorage.setItem(K,raw);
+      D=next;initialRecord=raw;
+    }catch(e){warnSave();return false}
+    chips();pickerOptions();refresh();hist();return true;
+  },
+  open() { if(!$('preferences').open)showPrefs(); }
+};
+
 }
+</script>
+<script type="module">
+import('./cloud-sync.js').catch(()=>{
+  document.getElementById('cloudStatus').textContent='ক্লাউড সিঙ্ক এখন পাওয়া যাচ্ছে না। লোকাল পড়া ও সেভ চালু আছে।';
+});
 </script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}

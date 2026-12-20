@@ -1,9 +1,9 @@
 // অফলাইন চালানোর জন্য service worker।
 // অ্যাপের কোড বদলালে CACHE এর সংস্করণ নম্বর বাড়াও, তাহলে ফোনে নতুন সংস্করণ আসবে।
-const CACHE = 'sutro-v8';
+const CACHE = 'sutro-v9';
 // এই অ্যাপের সব ক্যাশের শুরুর অংশ (যেমন 'sutro-'), যাতে একই সাইটের অন্য অ্যাপের ক্যাশ না মোছে।
 const PREFIX = CACHE.replace(/v\d+$/, '');
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'sync-core.js', 'cloud-sync.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {

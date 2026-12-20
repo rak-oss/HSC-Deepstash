@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {encode,decode,decide,isEmpty} from '../sutro/sync-core.js';
+const day=21000;
+const blank={cards:{},custom:[],pr:{},qh:[],day,intro:0};
+const p=(v)=>encode({...blank,...v},day);
+const a=p({cards:{b1:{l:1,due:day+1,w:0}},intro:1});
+const b=p({cards:{'q1-1':{l:2,due:day+3,w:0}},intro:1});
+const empty=p({});
+assert(isEmpty(empty));
+assert(!isEmpty(a));
+assert.equal(decide({base:null,local:a,remote:null}),'push');
+assert.equal(decide({base:null,local:empty,remote:a}),'pull');
+assert.equal(decide({base:null,local:a,remote:b}),'conflict');
+assert.equal(decide({base:empty,local:a,remote:empty}),'push');
+assert.equal(decide({base:empty,local:empty,remote:a}),'pull');
+assert.equal(decide({base:empty,local:a,remote:b}),'conflict');
+assert.equal(decide({base:a,local:a,remote:null}),'conflict');
+assert.equal(decide({base:null,local:a,remote:a}),'same');
+assert.equal(decide({base:a,local:empty,remote:a}),'push'); // intentional local reset
+assert.equal(decode(a,day+1),encode({...JSON.parse(a),day:day+1,intro:0},day+1));
+const custom={id:'u123',s:'m',n:'<b>test</b>',f:'x²',v:''};
+assert.equal(JSON.parse(p({custom:[custom]})).custom[0].n,custom.n);
+for (const bad of [{cards:{b1:{l:9,due:day,w:0}}},{cards:{b1:{l:1,due:-1,w:0}}},{pr:{b1:{n:1,ok:2}}},{custom:[custom,custom]},{qh:[{s:3,n:2}]},{cards:JSON.parse('{"__proto__":{"l":1,"due":1}}')}])assert.throws(()=>p(bad));
+const c={l:1,due:day+1,w:0};
+assert.equal(p({cards:{b1:c,b2:c}}),p({cards:{b2:c,b1:c}}));
+console.log('Sync core: 19 assertions passed.');
