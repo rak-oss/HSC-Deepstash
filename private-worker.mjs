@@ -53,18 +53,39 @@ function asset(req,env,path){
   // Do not forward bearer credentials, cookies or client-provided routing headers.
   return env.ASSETS.fetch(new Request(url,{method:req.method==='HEAD'?'HEAD':'GET'}));
 }
-export async function verifyOwner(idToken,env,fetcher=fetch){
-  if(!configReady(env)||typeof idToken!=='string'||idToken.length<100||idToken.length>8192||!/^[-A-Za-z0-9_]+\.[-A-Za-z0-9_]+\.[-A-Za-z0-9_]+$/.test(idToken))return false;
-  const r=await fetcher('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+API_KEY,{
-    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken}),redirect:'error',
-  });
-  if(!r.ok)return false;
-  const {users}=await r.json();
+// Returns {ok, status, reason}. status 403 means "verified, but not the owner";
+// 502 means Google could not be asked, so the user must NOT be told the account is wrong.
+// reason is a short, non-secret code for Cloudflare logs (never the token).
+export async function checkOwner(idToken,env,fetcher=fetch){
+  if(!configReady(env))return {ok:false,status:503,reason:'worker-unconfigured'};
+  if(typeof idToken!=='string'||idToken.length<100||idToken.length>8192||!/^[-A-Za-z0-9_]+\.[-A-Za-z0-9_]+\.[-A-Za-z0-9_]+$/.test(idToken))return {ok:false,status:400,reason:'malformed-token'};
+  let r;
+  try{
+    r=await fetcher('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+API_KEY,{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken}),redirect:'error',
+    });
+  }catch{return {ok:false,status:502,reason:'lookup-network'}}
+  if(!r.ok){
+    let code='';try{code=String((await r.json())?.error?.message||'')}catch{}
+    code=code.replace(/[^A-Z0-9_ :-]/gi,'').slice(0,80);
+    // Expired/invalid tokens are the user's to retry; anything else (API key
+    // restriction, App Check enforcement on Auth, quota) is a configuration fault.
+    const tokenProblem=/^(INVALID_ID_TOKEN|TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED)/.test(code);
+    return {ok:false,status:tokenProblem?403:502,reason:'lookup-'+r.status+(code?'-'+code:'')};
+  }
+  let users;try{({users}=await r.json())}catch{return {ok:false,status:502,reason:'lookup-bad-json'}}
   const u=Array.isArray(users)&&users.length===1?users[0]:null;
   // Firebase verified the token for this project's API key. Restrict to the
   // account's immutable UID, verified email and linked Google identity.
-  return !!u&&u.localId===env.OWNER_UID&&u.emailVerified===true&&u.disabled!==true&&
-    Array.isArray(u.providerUserInfo)&&u.providerUserInfo.some(p=>p.providerId==='google.com');
+  if(!u)return {ok:false,status:403,reason:'no-user'};
+  if(u.localId!==env.OWNER_UID)return {ok:false,status:403,reason:'not-owner'};
+  if(u.emailVerified!==true)return {ok:false,status:403,reason:'email-unverified'};
+  if(u.disabled===true)return {ok:false,status:403,reason:'disabled'};
+  if(!(Array.isArray(u.providerUserInfo)&&u.providerUserInfo.some(p=>p.providerId==='google.com')))return {ok:false,status:403,reason:'not-google'};
+  return {ok:true,status:204,reason:'ok'};
+}
+export async function verifyOwner(idToken,env,fetcher=fetch){
+  return (await checkOwner(idToken,env,fetcher)).ok;
 }
 export async function handle(req,env,fetcher=fetch){
   try{
@@ -89,7 +110,13 @@ export async function handle(req,env,fetcher=fetch){
       }
       bytes+=bodyDecoder.decode();
       let token;try{token=JSON.parse(bytes).idToken}catch{return reply('Bad request',400)}
-      if(!await verifyOwner(token,env,fetcher))return reply('Forbidden',403);
+      const check=await checkOwner(token,env,fetcher);
+      if(!check.ok){
+        console.log('sutro-session-refused',check.reason);
+        // Only configuration faults get a reason header; owner checks stay opaque.
+        if(check.status===403||check.status===400)return reply(check.status===403?'Forbidden':'Bad request',check.status);
+        return reply('Verification unavailable',check.status===503?503:502,{'X-Sutro-Reason':check.reason});
+      }
       return reply(null,204,{'Set-Cookie':cookieHeader(await issueSession(env),SESSION_SECONDS)});
     }
     if(method!=='GET'&&method!=='HEAD')return reply('Method not allowed',405);

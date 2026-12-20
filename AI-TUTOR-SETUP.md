@@ -10,3 +10,8 @@ Deployment prerequisites:
 - Test unauthorized requests, owner login, an actual Gemini response, original card data and cloud progress before considering this verified. Prior Worker version and Git release are rollback points.
 
 AI explanations are untrusted text; a selected built-in card and source page are sent, not the PDF, progress, identity, or custom cards. No formula is rewritten.
+
+## Diagnosing login and AI failures (fix/login-ai-staging)
+- Login page now shows the Firebase error code (for example `auth/unauthorized-domain`). That code means the Worker hostname is missing from Firebase Authentication → Settings → Authorized domains.
+- `POST /sutro/session` returns 403 only when the signed-in account is not the owner. If Google's account lookup fails for a configuration reason, it returns 502 with an `X-Sutro-Reason` header (for example `lookup-403-API_KEY_HTTP_REFERRER_BLOCKED`), and the Worker logs `sutro-session-refused <reason>`. Tokens are never logged.
+- AI Tutor uses `thinkingLevel: LOW` and `maxOutputTokens: 4096`. Gemini 3.x thinking tokens share the output limit, so the old 1536 cap could return an empty answer. Errors show a short code such as `AI/fetch-error`.

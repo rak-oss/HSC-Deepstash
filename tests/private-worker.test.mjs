@@ -40,4 +40,15 @@ assert.equal((await call('/sutro/session',req,wrong)).status,403);
 assert.equal((await call('/sutro/session',{...req,headers:{...req.headers,origin:'https://other.example'}})).status,403);
 assert.equal((await call('/sutro/session',req,good,{...env,SESSION_KEY:''})).status,503);
 const end=await call('/sutro/logout',{method:'POST',headers:{origin:ORIGIN,cookie}});assert.equal(end.status,204);assert.match(end.headers.get('set-cookie'),/Max-Age=0/);
+// Configuration faults must not be reported as "wrong account".
+const {checkOwner}=await import('../private-worker.mjs');
+const refBlocked=async()=>Response.json({error:{code:403,message:'API_KEY_HTTP_REFERRER_BLOCKED'}},{status:403});
+const expired=async()=>Response.json({error:{code:400,message:'TOKEN_EXPIRED'}},{status:400});
+assert.deepEqual(await checkOwner(fakeToken,env,refBlocked),{ok:false,status:502,reason:'lookup-403-API_KEY_HTTP_REFERRER_BLOCKED'});
+assert.equal((await checkOwner(fakeToken,env,expired)).status,403);
+assert.equal((await checkOwner(fakeToken,env,async()=>{throw new TypeError('net')})).reason,'lookup-network');
+assert.equal((await checkOwner(fakeToken,env,wrong)).reason,'not-owner');
+const blocked=await call('/sutro/session',req,refBlocked);
+assert.equal(blocked.status,502);assert.equal(blocked.headers.get('X-Sutro-Reason'),'lookup-403-API_KEY_HTTP_REFERRER_BLOCKED');assert.equal(blocked.headers.get('set-cookie'),null);
+const notOwner=await call('/sutro/session',req,wrong);assert.equal(notOwner.headers.get('X-Sutro-Reason'),null);
 console.log('Private access, session security, exact routing, and public app tests passed.');
