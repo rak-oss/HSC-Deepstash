@@ -1,7 +1,6 @@
 // All requests go through this worker; the asset binding is not directly public.
-// Firebase verifies the ID token, and the worker issues a short-lived signed cookie.
+// Verify the Firebase ID token signature, then issue a short-lived signed cookie.
 const PROJECT='hsc-deepstash';
-const API_KEY='AIzaSyDNVzJRImiJOyHxbojd9ZvOOCMPVCd13FA'; // Firebase public web config, not a Gemini key.
 const COOKIE='__Host-sutro-session';
 const ORIGIN='https://hsc-deepstash.emonfatineshrak.workers.dev';
 const SESSION_SECONDS=3600;
@@ -53,20 +52,45 @@ function asset(req,env,path){
   // Do not forward bearer credentials, cookies or client-provided routing headers.
   return env.ASSETS.fetch(new Request(url,{method:req.method==='HEAD'?'HEAD':'GET'}));
 }
-export async function verifyOwner(idToken,env,fetcher=fetch){
-  if(!configReady(env)||typeof idToken!=='string'||idToken.length<100||idToken.length>8192||!/^[-A-Za-z0-9_]+\.[-A-Za-z0-9_]+\.[-A-Za-z0-9_]+$/.test(idToken))return false;
-  const r=await fetcher('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+API_KEY,{
-    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken}),redirect:'error',
-  });
-  if(!r.ok)return false;
-  const {users}=await r.json();
-  const u=Array.isArray(users)&&users.length===1?users[0]:null;
-  // Firebase verified the token for this project's API key. Restrict to the
-  // account's immutable UID, verified email and linked Google identity.
-  return !!u&&u.localId===env.OWNER_UID&&u.emailVerified===true&&u.disabled!==true&&
-    Array.isArray(u.providerUserInfo)&&u.providerUserInfo.some(p=>p.providerId==='google.com');
+// Firebase publishes public signing keys. Verify RS256, issuer, audience,
+// expiry, auth time, owner and provider. No user token is sent to a third party.
+const JWKS='https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+let keyCache={expires:0,keys:[]};
+export async function verifyOwner(idToken,env,fetcher=fetch,now=Date.now()){
+  if(!configReady(env)||typeof idToken!=='string'||idToken.length<100||idToken.length>8192)return false;
+  const chunks=idToken.split('.');
+  if(chunks.length!==3||chunks.some(x=>!/^[-A-Za-z0-9_]+$/.test(x)))return false;
+  let header,payload,signature;
+  try{
+    header=JSON.parse(decoder.decode(unb64(chunks[0])));
+    payload=JSON.parse(decoder.decode(unb64(chunks[1])));
+    signature=unb64(chunks[2]);
+  }catch{return false}
+  const t=Math.floor(now/1000);
+  if(header?.alg!=='RS256'||typeof header.kid!=='string'||header.kid.length>120||
+    payload?.iss!=='https://securetoken.google.com/'+PROJECT||payload.aud!==PROJECT||
+    payload.sub!==env.OWNER_UID||payload.email_verified!==true||payload.firebase?.sign_in_provider!=='google.com'||
+    !Number.isInteger(payload.exp)||payload.exp<=t||!Number.isInteger(payload.iat)||payload.iat>t+30||
+    payload.exp-payload.iat>3660||!Number.isInteger(payload.auth_time)||payload.auth_time>t+30||
+    payload.auth_time>payload.iat+30)return false;
+  // Cache only for the provider's declared freshness period (max 1 hour).
+  if(keyCache.expires<=now||fetcher!==fetch){
+    const r=await fetcher.call(globalThis,JWKS,{method:'GET',redirect:'error'});
+    if(!r.ok)throw Error('key-status-'+r.status);
+    const data=await r.json();
+    if(!Array.isArray(data.keys)||data.keys.length===0)throw Error('invalid-public-keys');
+    const ttl=Math.min(3600,Math.max(0,Number((r.headers.get('cache-control')||'').match(/max-age=(\d+)/)?.[1]||0)));
+    keyCache={keys:data.keys,expires:now+ttl*1000};
+  }
+  const jwk=keyCache.keys.find(k=>k.kid===header.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));
+  if(!jwk)return false;
+  try{
+    const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,signature,enc.encode(chunks[0]+'.'+chunks[1]));
+  }catch{return false}
 }
 export async function handle(req,env,fetcher=fetch){
+  let phase='route';
   try{
     const url=new URL(req.url),path=url.pathname;
     // Exact route allowlist prevents encoded-path or alternate-URL asset bypasses.
@@ -77,7 +101,8 @@ export async function handle(req,env,fetcher=fetch){
     if(path==='/sutro/session'||path==='/sutro/logout'){
       if(method!=='POST'||req.headers.get('origin')!==ORIGIN)return reply('Forbidden',403);
       if(path==='/sutro/logout')return reply(null,204,{'Set-Cookie':cookieHeader('',0)});
-      if(!configReady(env))return reply('not configured',503);
+      if(!configReady(env))return reply('not configured',503,{'X-Sutro-Error':'configuration'});
+      phase='session-body';
       if(!req.headers.get('content-type')?.startsWith('application/json'))return reply('Bad request',400);
       if(Number(req.headers.get('content-length')||0)>9000||!req.body)return reply('Bad request',400);
       const reader=req.body.getReader(),bodyDecoder=new TextDecoder();let bytes='',size=0;
@@ -89,7 +114,9 @@ export async function handle(req,env,fetcher=fetch){
       }
       bytes+=bodyDecoder.decode();
       let token;try{token=JSON.parse(bytes).idToken}catch{return reply('Bad request',400)}
+      phase='auth-verify';
       if(!await verifyOwner(token,env,fetcher))return reply('Forbidden',403);
+      phase='sign-session';
       return reply(null,204,{'Set-Cookie':cookieHeader(await issueSession(env),SESSION_SECONDS)});
     }
     if(method!=='GET'&&method!=='HEAD')return reply('Method not allowed',405);
@@ -103,6 +130,9 @@ export async function handle(req,env,fetcher=fetch){
     if(path==='/sutro/'||path==='/sutro/ai-tutor-config.js'||privateAssets.has(path)){
       const isApp=path==='/sutro/'||path==='/sutro/index.html';
       if(!await validSession(env,cookie(req))){
+        if(isApp&&env.STUDY_FALLBACK==='on')return privateResponse(await asset(req,env,'/basic/index.html'));
+        if(env.STUDY_FALLBACK==='on'&&path==='/sutro/cloud-sync.js')return privateResponse(await asset(req,env,'/basic/cloud-sync.js'));
+        if(env.STUDY_FALLBACK==='on'&&path==='/sutro/sync-core.js')return privateResponse(await asset(req,env,path));
         return isApp?redirect('/sutro/login'):reply('Sign in required',401);
       }
       if(path==='/sutro/ai-tutor-config.js'){
@@ -112,6 +142,10 @@ export async function handle(req,env,fetcher=fetch){
       return privateResponse(await asset(req,env,isApp?'/sutro/index.html':path),isApp);
     }
     return reply('Not found',404);
-  }catch{return reply('Service unavailable',503)}
+  }catch(e){
+    if(phase==='auth-verify')phase=/^key-status-\d+$/.test(e.message)?e.message:'verify-'+(e instanceof TypeError?'network':e instanceof SyntaxError?'format':'keys');
+    return reply('Service unavailable',503,{'X-Sutro-Error':phase})
+  }
 }
 export default {fetch(request,env){return handle(request,env);}};
+
