@@ -620,7 +620,7 @@ body.focusView .flash{min-height:clamp(330px,57svh,620px)}
     <label for="exDate">HSC পরীক্ষার তারিখ</label>
     <input type="date" id="exDate">
   </div>
-  <p class="note">পরীক্ষার দিন তুমি নিজে ঠিক করে দাও। কোনো পরিবর্তন করলে তা এই ব্রাউজারেই সেভ হয়।</p>
+  <p class="note">শুরুতে ১৮০ দিন ধরে হিসাব দেখায়। তোমার পরীক্ষার তারিখ বসিয়ে নাও। পরিবর্তনগুলো এই ব্রাউজারেই সেভ হয়।</p>
   <section class="backup"><h3>ডেটা ব্যাকআপ</h3>
     <p class="note">নিজের কার্ড, অগ্রগতি, কুইজের ফল আর সেটিংস একসঙ্গে JSON ফাইলে রাখো।</p>
     <button class="btn o" id="backup"><svg class="ico ico-download" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>ব্যাকআপ ডাউনলোড করো</button>
@@ -1101,7 +1101,8 @@ function syncHead(){
  const title={rev:'আজকের রিভিশন',prac:'অঙ্ক অনুশীলন',quiz:'কুইজ',list:'সব সূত্র',prog:'আমার অগ্রগতি'};
  $('viewTitle').textContent=guide.open?'পৃষ্ঠা ধরে পড়ো':title[uiTab];
  $('bookToggle').setAttribute('aria-expanded',String(guide.open));
- $('selected').textContent=[D.pg?'পৃষ্ঠা '+bn(D.pg):'',D.ch?chapters[D.ch]:'',papers[D.paper]||({book:'বইয়ের কার্ড',old:'আগের কার্ড',custom:'নিজের কার্ড'})[D.paper]||'',!papers[D.paper]&&D.lvl?D.lvl.toUpperCase():''].filter(Boolean).join(' · ');
+ const level=papers[D.paper]?'':({s:'SSC',h:'HSC'})[D.lvl];
+ $('selected').textContent=[D.pg?'পৃষ্ঠা '+bn(D.pg):'',D.ch?chapters[D.ch]:'',papers[D.paper]||({book:'বইয়ের কার্ড',old:'আগের কার্ড',custom:'নিজের কার্ড'})[D.paper],level].filter(Boolean).join(' · ');
  if(!$('selected').textContent&&D.sub)$('selected').textContent=sc(D.sub).n+' · '+$('matches').textContent;
  const count=Number(!!D.paper)+Number(!!D.ch)+Number(!!D.pg);
  $('filterCount').hidden=!count;$('filterCount').textContent=bn(count);
