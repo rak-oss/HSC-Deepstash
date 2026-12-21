@@ -10,6 +10,7 @@ function controls(){
 }
 function say(value){status.textContent=value}
 function clear(){generation++;activeCard=null;answer.textContent='';controls()}
+window.addEventListener('study-signout',()=>{clear();dialog.close()});
 dialog.addEventListener('close',clear);
 $('aiTutorClose').addEventListener('click',()=>dialog.close());
 window.addEventListener('sutro-tutor-open',e=>{
@@ -37,8 +38,8 @@ actions.forEach(button=>button.addEventListener('click',async()=>{
     const auth=getAuth(app);
     await auth.authStateReady();
     if(!authorized(tutorConfig,location.origin,auth.currentUser))throw new Error('tutor-auth');
-    const gate=await fetch('/sutro/session',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({idToken:await auth.currentUser.getIdToken()})});
-    if(!gate.ok)throw new Error('tutor-auth');
+    const gate=await fetch('/sutro/session-status',{credentials:'same-origin',cache:'no-store'});
+    if(gate.status!==204)throw new Error('tutor-auth');
     if(!appCheck)throw new Error('tutor-app-check');
     const {getToken}=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js');
     await getToken(appCheck);
