@@ -1219,6 +1219,10 @@ function tagH(c){
   return '<div class="tag" style="color:'+s.c+'"><span>'+(c.pg?papers[c.paper]:s.n)+'</span>'+(c.pg?'<span>পৃষ্ঠা '+bn(c.pg)+'</span>':c.l?'<span>'+(c.l==='s'?'SSC-র মৌলিক':'HSC')+'</span>':'')+(c.cu?'<span>নিজের</span>':'')+'</div>'+(c.pg?'<div class="bookmark">অধ্যায় '+bn(c.ch.split('.')[1])+' · '+esc(chapters[c.ch])+'</div>':'')
 }
 function whyH(c){return c.p&&c.p.yq?'<details class="why"><summary>ভেবে দেখো · '+c.p.yq+'</summary><p>'+c.p.ya+'</p></details>':''}
+window.addEventListener('study-chat-context',e=>{
+ const c=$('v-rev').classList.contains('on')?Q[0]:$('v-prac').classList.contains('on')?PC:null;
+ if(c)e.detail({title:plain(c.n),formula:plain(c.f).slice(0,3000),page:c.pg||null,personal:!!c.cu});
+});
 function card(){
  const el=$('card'), responses=$('response');
  const tst=toast?'<p class="toast" role="status">'+toast+'</p>':'';
@@ -1697,5 +1701,6 @@ import('./cloud-sync.js').catch(()=>{
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
+<script type="module" src="/study-chat.js"></script>
 </body>
 </html>
