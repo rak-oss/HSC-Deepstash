@@ -642,7 +642,8 @@ body.focusView .flash{min-height:clamp(330px,57svh,620px)}
   <section class="backup"><h3>ডেটা ব্যাকআপ</h3>
     <p class="note">নিজের কার্ড, অগ্রগতি, কুইজের ফল আর সেটিংস একসঙ্গে JSON ফাইলে রাখো।</p>
     <button class="btn o" id="backup"><svg class="ico ico-download" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>ব্যাকআপ ডাউনলোড করো</button>
-    <p class="note" id="backupMsg" role="status"></p>
+    <button type="button" class="btn o" id="priorBackup" hidden>আপডেটের আগের কপি নামাও</button>
+    <p class="note" id="backupMsg"  role="status"></p>
   </section>
   <p class="bookname">QNA গাণিতিক সূত্রসমগ্র · HSC · ৫ম সংস্করণ</p>
   <p id="bookInfo"></p>
@@ -1051,9 +1052,16 @@ const now=new Date(),T=Math.round(new Date(now.getFullYear(),now.getMonth(),now.
 const dkey=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
 const dnum=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 let D={paper:'',ch:'',pg:'',cards:{},custom:[],day:T,intro:0,lim:10,sub:'',lvl:'',qh:[],pr:{},exam:dkey(T+180)};
+function keepPrior(key,raw){
+  if(raw===null)return;
+  const archive=key+'.before-deepstash-chat-v1';
+  if(localStorage.getItem(archive)!==null)return;
+  localStorage.setItem(archive,raw);
+  if(localStorage.getItem(archive)!==raw)throw Error('backup-failed');
+}
 let initialRecord=null,loadFailed=false;
 try{
-  initialRecord=localStorage.getItem(K);
+  initialRecord=localStorage.getItem(K);keepPrior(K,initialRecord);
   if(initialRecord!==null){
     const s=JSON.parse(initialRecord);
     if(!s||typeof s!=='object'||Array.isArray(s)||('custom' in s&&!Array.isArray(s.custom))||('cards' in s&&(!s.cards||typeof s.cards!=='object'||Array.isArray(s.cards))))throw Error();
@@ -1062,7 +1070,7 @@ try{
 }catch(e){loadFailed=true}
 function warnSave(){
  const box=document.getElementById('storageNotice');
- box.hidden=false;box.textContent=loadFailed?'আগের ডেটা পড়া যায়নি। সেটি অক্ষত রাখতে সেভ বন্ধ আছে। সেটিংস থেকে ব্যাকআপ নাও।':'পরিবর্তন সেভ করা যায়নি। এই ট্যাব বন্ধ করার আগে সেটিংস থেকে ব্যাকআপ নাও।'
+ box.hidden=false;box.textContent=loadFailed?'আগের ডেটা পড়া বা ব্যাকআপ করা যায়নি। সেটি অক্ষত রাখতে সেভ বন্ধ আছে। সেটিংস থেকে ব্যাকআপ নাও।':'পরিবর্তন সেভ করা যায়নি। এই ট্যাব বন্ধ করার আগে সেটিংস থেকে ব্যাকআপ নাও।'
 }
 if(!D.pr)D.pr={};if(!D.exam)D.exam=dkey(T+180);
 if(D.day!==T){D.day=T;D.intro=0;D.extra=0}
@@ -1201,6 +1209,16 @@ function configureUI(){
  $('closePrefs').addEventListener('click',()=>$('preferences').close());
  $('prefsDone').addEventListener('click',()=>$('preferences').close());
  $('backup').addEventListener('click',exportBackup);
+ try{
+   const prior=localStorage.getItem(K+'.before-deepstash-chat-v1');
+   if(prior&&$('priorBackup')){
+     $('priorBackup').hidden=false;
+     $('priorBackup').onclick=()=>{
+       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([prior],{type:'application/json'}));
+       a.download='sutro-before-chat.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+     }
+   }
+ }catch{}
  $('bookToggle').addEventListener('click',()=>guide.open?closeGuide():openGuide());
  $('bookCard').addEventListener('click',()=>openGuide());
  $('showGuide').addEventListener('click',()=>openGuide());
