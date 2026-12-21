@@ -37,10 +37,15 @@ export function createSessionManager({ auth, onState = () => {}, fetcher = (...a
     }
     return user.getIdToken(true);
   }
-  async function mint(user, force) {
+  const outKey='study-logout-v1';
+  function marker(){try{return localStorage.getItem(outKey)||''}catch{return ''}}
+  function mark(value){try{localStorage.setItem(outKey,value)}catch{}}
+  async function mint(user, force, stale) {
+    const idToken=await token(user,force);
+    if(stale())return null;
     return fetcher('/sutro/session', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', cache: 'no-store',
-      body: JSON.stringify({ idToken: await token(user, force) })
+      body: JSON.stringify({ idToken })
     });
   }
   async function confirmed() {
@@ -51,9 +56,12 @@ export function createSessionManager({ auth, onState = () => {}, fetcher = (...a
   // Returns 'ready' | 'signed-out' | 'offline' | 'denied' | 'error' | 'stale' | 'cooldown'.
   async function run(manual) {
     if (loggingOut) return 'stale';
+    const start=generation;
+    if(marker()){set(STATES.LOGGED_OUT);return 'stale'}
     await auth.authStateReady();
+    if(start!==generation||loggingOut||marker())return 'stale';
     const user = auth.currentUser, uid = user?.uid || null, gen = ++generation;
-    const stale = () => gen !== generation || loggingOut || auth.currentUser?.uid !== uid;
+    const stale = () => gen !== generation || !!marker() || loggingOut || auth.currentUser?.uid !== uid;
     if (!uid) { writeMark(null); set(STATES.SIGNED_OUT); return 'signed-out'; }
     if (!online()) { set(STATES.OFFLINE); return 'offline'; }
     const mark = readMark();
@@ -62,9 +70,9 @@ export function createSessionManager({ auth, onState = () => {}, fetcher = (...a
     }
     set(STATES.RESTORING);
     try {
-      let r = await mint(user, false);
+      let r = await mint(user, false, stale);
       if (stale()) return 'stale';
-      if (r.status === 401) { r = await mint(user, true); if (stale()) return 'stale'; }
+      if (r.status === 401) { r = await mint(user, true, stale); if (stale()) return 'stale'; }
       if (r.status === 403) { writeMark({ uid, t: now(), failed: true, code: '403' }); set(STATES.DENIED, '403'); return 'denied'; }
       if (!r.ok) {
         const code = String(r.status) + (r.headers.get('X-Sutro-Error') ? ' · ' + r.headers.get('X-Sutro-Error').replace(/[^a-z0-9_ :-]/gi, '').slice(0, 60) : '');
@@ -104,11 +112,14 @@ export function createSessionManager({ auth, onState = () => {}, fetcher = (...a
     return result;
   }
 
-  function stopLocal() { generation++; loggingOut = true; }
+  function stopLocal() {
+    if(typeof window!=='undefined')window.dispatchEvent(new Event('study-signout'));
+    generation++; loggingOut = true; }
 
   // Logout: stop recovery, wait for any request already sent, clear the server
   // cookie (and mark older tokens/sessions invalid), then sign out of Firebase.
   async function logout() {
+    mark(String(now()+120000));
     stopLocal();
     set(STATES.LOGGING_OUT);
     channel?.postMessage({ type: 'logout-start' });
@@ -116,6 +127,7 @@ export function createSessionManager({ auth, onState = () => {}, fetcher = (...a
     const r = await fetcher('/sutro/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' });
     if (!r.ok) { loggingOut = false; set(STATES.ERROR, 'logout-' + r.status); throw Error('logout-failed'); }
     await auth.signOut();
+    mark('out');
     writeMark(null);
     channel?.postMessage({ type: 'logged-out' });
     set(STATES.LOGGED_OUT);
@@ -123,10 +135,13 @@ export function createSessionManager({ auth, onState = () => {}, fetcher = (...a
 
   // Another tab is logging out: stop here too and drop late results.
   channel?.addEventListener('message', e => {
-    if (e.data?.type === 'logout-start' || e.data?.type === 'logged-out') { stopLocal(); set(STATES.LOGGED_OUT); }
+    if(e.data?.type==='logout-start'){stopLocal();set(STATES.LOGGING_OUT)}
+    if(e.data?.type==='logged-out'){stopLocal();set(STATES.LOGGED_OUT)}
   });
   // After a new sign-in in this tab, allow recovery again.
-  function resume() { loggingOut = false; generation++; writeMark(null); }
+  function resume() {
+    if(Number(marker())>now())return false;
+    mark('');loggingOut = false; generation++; writeMark(null); return true; }
 
   return { ensure, recoverToApp, logout, resume, get state() { return state; }, get detail() { return detail; } };
 }
