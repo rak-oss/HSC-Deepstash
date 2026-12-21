@@ -15,6 +15,21 @@ export async function timed(promise,ms,stage){
     timer=setTimeout(()=>reject(Error(stage+'-timeout')),ms)
   })])}finally{clearTimeout(timer)}
 }
+export async function streamAnswer(model,prompt,alive,partial){
+  const result=await model.generateContentStream(prompt);
+  // Observe both promises, including failures before the last chunk.
+  const finish=result.response.then(r=>({r}),error=>({error}));
+  let text='';
+  for await(const chunk of result.stream){
+    if(!alive())return;
+    text+=chunk.text();
+    if(text.trim())partial(text)
+  }
+  const {r,error}=await finish;
+  if(error)throw error;
+  if(r.candidates?.[0]?.finishReason==='MAX_TOKENS')throw Error('incomplete');
+  return (r.text()||text).trim()
+}
 async function check(){
   if(signedOut())throw Error('login');
   const r=await timed(fetch('/sutro/session-status',{cache:'no-store',credentials:'same-origin'}),12000,'session');
@@ -29,7 +44,7 @@ async function connect(){
   await auth.authStateReady();
   function owner(){if(signedOut()||!authorized(c,location.origin,auth.currentUser))throw Error('login')}
   owner();
-  return {key:'deepstash-chat-v1:'+c.ownerUid,auth,async ask(prompt,alive,progress){
+  return {key:'deepstash-chat-v1:'+c.ownerUid,auth,async ask(prompt,alive,progress,partial){
     if(!appCheck)throw Error('check');
     progress('AI লোড হচ্ছে…');
     const [{getToken},{getAI,getGenerativeModel,GoogleAIBackend,ThinkingLevel}]=await timed(Promise.all([
@@ -41,10 +56,10 @@ async function connect(){
     const model=getGenerativeModel(getAI(app,{backend:new GoogleAIBackend()}),{model:c.model,
       generationConfig:{maxOutputTokens:4096,thinkingConfig:{thinkingLevel:ThinkingLevel.LOW}}});
     progress('Gemini উত্তর তৈরি করছে…');
-    const result=await timed(model.generateContent(prompt),75000,'gemini');
+    const answer=await timed(streamAnswer(model,prompt,alive,partial),125000,'gemini');
     if(!alive())return;
     await check();owner();
-    const answer=result.response.text().trim();
+
     if(!answer)throw Error('empty');
     return answer
   }}
@@ -86,7 +101,7 @@ export function mount(openConnection=connect){
    stop();const id=seq;$('#login').hidden=true;status.textContent='সংযোগ হচ্ছে…';d.showModal();
    try{
      const c=await timed(openConnection(),30000,"connection");if(id!==seq)return;client=c;
-     unsubscribe=c.auth.onAuthStateChanged(u=>{if(id===seq&&(!u||c.auth.currentUser?.uid!==u.uid||!c.key.endsWith(':'+u.uid)))close()});
+     unsubscribe=c.auth.onAuthStateChanged(u=>{if(client===c&&(!u||c.auth.currentUser?.uid!==u.uid||!c.key.endsWith(':'+u.uid)))close()});
      status.textContent='';
      try{turns=readTurns(localStorage.getItem(c.key))}catch{status.textContent='ইতিহাস পড়া যায়নি।'}
      window.dispatchEvent(new CustomEvent('study-chat-context',{detail:x=>{card=x}}));
@@ -101,11 +116,16 @@ export function mount(openConnection=connect){
    try{localStorage.removeItem(client.key);turns=[];draw();controls();status.textContent=''}catch{status.textContent='ইতিহাস মোছা যায়নি।'}};
  $('form').onsubmit=async e=>{
    e.preventDefault();const q=input.value.trim();if(!q||busy||!client)return;
-   const id=seq,ctx=card&&$('input').checked?card:null;
+   const id=++seq,ctx=card&&$('input').checked?card:null;
    const title=ctx?'['+ctx.title.slice(0,100)+']\n':'';
    busy=true;controls();draw();bubble(title+q,true);status.textContent='উত্তর তৈরি হচ্ছে…';
    try{
-     const a=await client.ask(promptFor(turns,q,ctx),()=>id===seq,msg=>{if(id===seq)status.textContent=msg});
+     let draft;
+     const a=await client.ask(promptFor(turns,q,ctx),()=>id===seq&&busy,msg=>{if(id===seq)status.textContent=msg},text=>{
+       if(id!==seq||!busy)return;
+       if(!draft){draft=document.createElement('p');log.append(draft)}
+       draft.textContent=text;log.scrollTop=log.scrollHeight;
+     });
      if(id!==seq)return;
      turns=[...turns,{q:title+q,a}].slice(-40);input.value='';status.textContent='';
      try{localStorage.setItem(client.key,JSON.stringify(turns))}catch{status.textContent='এই ব্রাউজারে ইতিহাস সেভ হয়নি।'}
