@@ -9,18 +9,20 @@ const app=initializeApp({
   appId:'1:1066762144279:web:0c12b0ccb3a3da06e8ea52'
 });
 const auth=getAuth(app), button=document.querySelector('#login'),status=document.querySelector('#status');
+import {createSessionManager} from './session-recovery.js';
+const session=createSessionManager({auth});
 async function enter(user){
-  const response=await fetch('/sutro/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await user.getIdToken(true)}),credentials:'same-origin',cache:'no-store'});
-  if(response.ok){location.replace('/sutro/');return true}
-  if(response.status===403){status.textContent='এই Google অ্যাকাউন্টটি অনুমোদিত নয়। সঠিক অ্যাকাউন্ট বেছে নাও।';await signOut(auth)}
-  // Not an account problem: keep the user signed in and show the server's short code.
-  else status.textContent='সার্ভার যাচাই করতে পারেনি ('+response.status+((response.headers.get('X-Sutro-Error')||response.headers.get('X-Sutro-Reason'))?' · '+String(response.headers.get('X-Sutro-Error')||response.headers.get('X-Sutro-Reason')).replace(/[^a-z0-9_ :-]/gi,'').slice(0,80):'')+')। আবার চেষ্টা করো।';
+  if(!user||auth.currentUser?.uid!==user.uid||!session.resume()){
+    status.textContent='লগআউট চলছে। একটু পরে আবার চেষ্টা করো।';return false
+  }
+  const result=await session.ensure({manual:true});
+  if(result==='ready'){location.replace('/sutro/');return true}
+  if(result==='denied'){status.textContent='এই অ্যাকাউন্টটি অনুমোদিত নয়।';await signOut(auth)}
+  else status.textContent='প্রবেশ করা যায়নি ('+(session.detail||result)+')। আবার চেষ্টা করো।';
   return false;
 }
-async function start(){
-  try{await auth.authStateReady();if(auth.currentUser&&await enter(auth.currentUser))return}
-  catch(e){status.textContent='সাইন ইন যাচাই হয়নি ('+String(e?.code||'network').replace(/[^a-z0-9/_-]/gi,'')+')। আবার চেষ্টা করো।'}
-  if(!auth.currentUser&&status.textContent==='সাইন ইন যাচাই হচ্ছে…')status.textContent='তোমার Google অ্যাকাউন্ট বেছে নাও।';
+function start(){
+  status.textContent='তোমার Google অ্যাকাউন্ট বেছে নাও।';
   button.disabled=false;
 }
 button.addEventListener('click',async()=>{
