@@ -613,8 +613,8 @@ body.focusView .flash{min-height:clamp(330px,57svh,620px)}
 <dialog id="preferences" aria-labelledby="prefTitle">
   <div class="dialogTitle"><h2 id="prefTitle">পড়ার সেটিংস</h2><button class="ib" id="closePrefs" aria-label="বন্ধ করো"><svg class="ico ico-x" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
   <div class="prefs">
-    <label for="lvl">শ্রেণি</label>
-    <select id="lvl"><option value="">SSC + HSC</option><option value="s">শুধু SSC-র মৌলিক</option><option value="h">শুধু HSC</option></select>
+    <label hidden for="lvl">শ্রেণি</label>
+    <select hidden id="lvl"><option value="">SSC + HSC</option><option value="s">শুধু SSC-র মৌলিক</option><option value="h">শুধু HSC</option></select>
     <label for="lim">দিনে নতুন কার্ড</label>
     <select id="lim"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select>
     <label for="exDate">HSC পরীক্ষার তারিখ</label>
@@ -1055,7 +1055,8 @@ const save=()=>{if(loadFailed)return;try{
    localStorage.setItem(K,next);initialRecord=next;window.dispatchEvent(new Event('sutro-progress-changed'))
  }
 }catch(e){warnSave()}};
-const ALL=B.map((b,i)=>({id:'b'+i,s:b[0],l:b[1],n:b[2],f:b[3],v:b[4],p:P[i]?{eq:P[i][0],es:P[i][1],pq:P[i][2],a:P[i][3],u:P[i][4],ps:P[i][5],yq:P[i][6],ya:P[i][7]}:null}));
+// Keep sample data and IDs for restoration, outside the active deck.
+const samples=B.map((b,i)=>({id:'b'+i,s:b[0],l:b[1],n:b[2],f:b[3],v:b[4],p:P[i]?{eq:P[i][0],es:P[i][1],pq:P[i][2],a:P[i][3],u:P[i][4],ps:P[i][5],yq:P[i][6],ya:P[i][7]}:null}));
 // বইয়ের মুদ্রিত পৃষ্ঠা ও সেই পৃষ্ঠার কার্ড নম্বর মিলে স্থায়ী আইডি। পুরোনো আইডি বদলাবে না।
 const papers={p1:'পদার্থবিজ্ঞান ১ম',p2:'পদার্থবিজ্ঞান ২য়',c1:'রসায়ন ১ম',c2:'রসায়ন ২য়',m1:'উচ্চতর গণিত ১ম',m2:'উচ্চতর গণিত ২য়',i1:'আইসিটি'};
 const chapters={"p1.1":"ভৌত জগৎ ও পরিমাপ","p1.2":"ভেক্টর","p1.3":"গতিবিদ্যা","p1.4":"নিউটনীয় বলবিদ্যা","p1.5":"কাজ, শক্তি ও ক্ষমতা","p1.6":"মহাকর্ষ ও অভিকর্ষ","p1.7":"পদার্থের গাঠনিক ধর্ম","p1.8":"পর্যাবৃত্ত গতি","p1.9":"তরঙ্গ","p1.10":"আদর্শ গ্যাস ও গ্যাসের গতিতত্ত্ব","p2.1":"তাপগতিবিদ্যা","p2.2":"স্থির তড়িৎ","p2.3":"চল তড়িৎ","p2.4":"তড়িৎপ্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব","p2.5":"তড়িৎচৌম্বক আবেশ ও পরিবর্তী প্রবাহ","p2.6":"জ্যামিতিক আলোকবিজ্ঞান","p2.7":"ভৌত আলোকবিজ্ঞান","p2.8":"আধুনিক পদার্থবিজ্ঞানের সূচনা","p2.9":"পরমাণু মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান","p2.10":"সেমিকন্ডাক্টর ও ইলেকট্রনিকস","p2.11":"জ্যোতির্বিজ্ঞান","c1.1":"ল্যাবরেটরির নিরাপদ ব্যবহার","c1.2":"গুণগত রসায়ন","c1.3":"মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন","c1.4":"রাসায়নিক পরিবর্তন","c2.1":"পরিবেশ রসায়ন","c2.2":"জৈব রসায়ন","c2.3":"পরিমাণগত রসায়ন","c2.4":"তড়িৎ রসায়ন","m1.1":"ম্যাট্রিক্স ও নির্ণায়ক","m1.2":"ভেক্টর","m1.3":"সরলরেখা","m1.4":"বৃত্ত","m1.5":"বিন্যাস ও সমাবেশ","m1.6":"ত্রিকোণমিতিক অনুপাত","m1.7":"সংযুক্ত ও যৌগিক কোণের ত্রিকোণমিতিক অনুপাত","m1.8":"ফাংশন ও ফাংশনের লেখচিত্র","m1.9":"অন্তরীকরণ","m1.10":"যোগজীকরণ","m2.1":"বাস্তব সংখ্যা ও অসমতা","m2.3":"জটিল সংখ্যা","m2.4":"বহুপদী ও বহুপদী সমীকরণ","m2.5":"দ্বিপদী বিস্তৃতি","m2.6":"কনিক","m2.7":"বিপরীত ত্রিকোণমিতিক ফাংশন ও ত্রিকোণমিতিক সমীকরণ","m2.8":"স্থিতিবিদ্যা","m2.9":"সমতলে বস্তুকণার গতি","m2.10":"বিস্তার পরিমাপ ও সম্ভাবনা","i1.1":"তথ্য ও যোগাযোগ প্রযুক্তি • বিশ্ব ও বাংলাদেশ প্রেক্ষিত","i1.2":"কমিউনিকেশন সিস্টেমস ও নেটওয়ার্কিং","i1.3":"সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস","i1.4":"ওয়েব ডিজাইন পরিচিতি এবং HTML","i1.5":"প্রোগ্রামিং ভাষা","i1.6":"ডেটাবেস ম্যানেজমেন্ট সিস্টেম"};
@@ -1078,7 +1079,8 @@ const book=bookData.map(([key,ch,n,f,v='',practice])=>{
   const p=practice&&{eq:esc(practice[0]),es:renderText(practice[1]),pq:esc(practice[2]),a:practice[3],u:esc(practice[4]),ps:renderText(practice[5])};
   return {id:'q'+key,s,l:'h',n:renderText(n),f:renderText(f),v:renderText(v),ch,pg,paper,p};
 });
-ALL.unshift(...book);
+const ALL=book.slice();
+if(D.paper==='old'||D.lvl==='s') Object.assign(D,{paper:'',ch:'',pg:'',lvl:'',sub:''});
 const origin=c=>c.pg?esc(papers[c.paper])+' · '+bn(c.ch.split('.')[1])+'. '+esc(chapters[c.ch])+' · পৃ. '+bn(c.pg):'';
 const byChapter=c=>!D.ch||c.ch===D.ch;
 const byPaper=c=>!D.paper||(D.paper==='book'?!!c.pg:D.paper==='old'?!c.pg&&!c.cu:D.paper==='custom'?!!c.cu:D.paper===c.paper);
@@ -1414,7 +1416,7 @@ function pickerOptions(){
   const opt=(k,n)=>'<option value="'+k+'">'+esc(n)+'</option>';
   const custom=D.custom.length?opt('custom','নিজের কার্ড'):'';
   const papersMenu=Object.entries(papers).map(([k,n])=>opt(k,n)).join('');
-  $('paper').innerHTML=opt('','সব কার্ড')+opt('book','শুধু বইয়ের কার্ড')+papersMenu+opt('old','আগের কার্ড')+custom;
+  $('paper').innerHTML=opt('','সব কার্ড')+opt('book','শুধু বইয়ের কার্ড')+papersMenu+custom;
   $('paper').value=D.paper;
   if(!$('paper').value)D.paper=$('paper').value='';
   const available=book.filter(c=>bySubject(c)&&byPaper(c)&&okL(c));
