@@ -650,7 +650,8 @@ const PX=[
 ['Degree বদল','Positive: No other boy in the class is <b>as tall as</b> Rahim। Comparative: Rahim is <b>taller than any other</b> boy in the class। Superlative: Rahim is <b>the tallest</b> boy in the class।'],
 ['Voice','Active থেকে passive: object → subject, verb → <b>be + V3</b>, subject → by + object। “Who wrote it?” → “By whom was it written?”']]}
 ];
-const P=[...P0.map(x=>Object.assign({s:'bio'},x)),...PX];
+// Retain chapter metadata for personal cards. Keep the original sample arrays intact.
+const P=[...P0.map(x=>Object.assign({s:'bio'},x)),...PX].map(ch=>({...ch,c:[]}));
 
 // ---------- illustrations ----------
 const ICON={
@@ -733,7 +734,8 @@ function allCards(){
   return out;
 }
 const byId=()=>{const m={};allCards().forEach(c=>m[c.id]=c);return m};
-const seenSet=()=>{const s=new Set();for(const d in S.hist)S.hist[d].forEach(x=>s.add(x));return s};
+const visibleHistory=d=>{const ids=new Set(S.mine.map(m=>m.id));return (S.hist[d]||[]).filter(id=>ids.has(id))};
+const seenSet=()=>{const s=new Set();for(const d in S.hist)visibleHistory(d).forEach(x=>s.add(x));return s};
 const due=()=>{const t=today();return allCards().filter(c=>S.srs[c.id]&&S.srs[c.id].d<=t)};
 const inStash=id=>Object.values(S.stashes).some(a=>a.includes(id));
 
@@ -750,9 +752,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(dbR
 async function push(){if(saving){pending=true;return}saving=true;try{await dbRef.set({srs:S.srs,stashes:S.stashes,mine:S.mine,hist:S.hist,sel:S.sel,v2:S.v2,at:Date.now()})}catch(e){}saving=false;if(pending){pending=false;push()}}
 
 function markSeen(id){const t=today();const a=S.hist[t]||(S.hist[t]=[]);if(!a.includes(id)){a.push(id);save();goal()}}
-function streak(){let n=0;const d=new Date();if(!(S.hist[ds(d)]||[]).length)d.setDate(d.getDate()-1);while((S.hist[ds(d)]||[]).length){n++;d.setDate(d.getDate()-1)}return n}
+function streak(){let n=0;const d=new Date();if(!visibleHistory(ds(d)).length)d.setDate(d.getDate()-1);while(visibleHistory(ds(d)).length){n++;d.setDate(d.getDate()-1)}return n}
 function goal(){
-  const n=(S.hist[today()]||[]).length,f=Math.min(1,n/GOAL),c=2*Math.PI*14;
+  const n=visibleHistory(today()).length,f=Math.min(1,n/GOAL),c=2*Math.PI*14;
   $('#goal').innerHTML=`<span>আজ ${bn(n)}/${bn(GOAL)}</span><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4"/><circle cx="17" cy="17" r="14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 17 17)"/></svg>`;
 }
 
@@ -786,6 +788,9 @@ function render(){
   const m=$('#main');m.className=view==='feed'?'feedv':'';
   if(view==='feed'){
     if(!feedList)buildFeed();
+    if(!feedList.length){
+      m.innerHTML='<div class="feed" id="feed"><div class="fs"><div class="card end"><h2>'+(S.mine.length?'এখন ফিডে আর কার্ড নেই':'প্রথম কার্ড তৈরি করো')+'</h2><p>বই থেকে যে কথাটি মনে রাখতে চাও, নিজের ভাষায় লিখে রাখো।</p><button class="pri" id="addFirst">কার্ড যোগ করো</button>'+(S.mine.length?'<button id="editSel">অধ্যায় বদলাও</button>':'')+'</div></div></div>';return
+    }
     const dn=due().length;
     m.innerHTML=`<div class="feed" id="feed">${feedList.map(c=>cardHTML(c,'feed')).join('')}
      <div class="fs"><div class="card end"><h2>আজকের ফিড শেষ</h2><p>${bn(feedList.length)}টি আইডিয়া${dn?' · '+bn(dn)+'টি রিভিশন বাকি':''}</p><button class="pri" id="refeed">নতুন করে সাজাও</button></div></div></div>`;
@@ -793,12 +798,12 @@ function render(){
   }else if(view==='lib'){
     const all=allCards(),seen=seenSet();
     const coll=COLL.map(k=>{const n=all.filter(k.f).length;return n?`<button class="chip" data-coll="${k.k}" style="background:hsl(${k.h} 45% 36%)"><b>${k.n}</b><small>${bn(n)}টি আইডিয়া</small></button>`:''}).join('');
-    const rows=P.filter(c=>c.s===subj&&c.p===paper).map((ch,i)=>{const cs=all.filter(c=>c.ch===ch.id),dn=cs.filter(c=>seen.has(c.id)).length,pct=Math.round(dn/cs.length*100);
+    const rows=P.filter(c=>c.s===subj&&c.p===paper).map((ch,i)=>{const cs=all.filter(c=>c.ch===ch.id),dn=cs.filter(c=>seen.has(c.id)).length,pct=cs.length?Math.round(dn/cs.length*100):0;if(!cs.length)return "";
       return `<li><button class="row" data-src="${ch.id}"><span class="thumb">${plate(ch.id,1)}</span><span><h3>${bn(i+1)}. ${ch.n}</h3><span class="note">${bn(cs.length)}টি আইডিয়া · ${bn(cs.reduce((a,c)=>a+mins(c.b),0))} মিনিট</span><div class="pb"><i style="width:${pct}%"></i></div></span><small>${bn(pct)}%</small></button></li>`}).join('');
     m.innerHTML=`<div class="wrap"><input class="srch" id="srch" type="search" enterkeyhint="search" placeholder="খোঁজো — যেমন: ফ্যারাডে, সমাস, মাইটোকন্ড্রিয়া">
-     <div class="sec"><h2>থিম কালেকশন</h2><div class="chips">${coll}</div></div>
+     <div class="sec" ${coll?"":"hidden"}><h2>থিম কালেকশন</h2><div class="chips">${coll}</div></div>
      <div class="sec"><h2>বিষয় ও অধ্যায়</h2><div class="stabs">${Object.keys(SUBJ).map(k=>`<button data-subj="${k}" aria-pressed="${k===subj}">${SUBJ[k].n}</button>`).join('')}</div>${Object.keys(SUBJ[subj].pp).length>1?`<div class="seg">${Object.keys(SUBJ[subj].pp).map(p=>`<button data-p="${p}" aria-pressed="${paper===+p}">${SUBJ[subj].pp[p]}</button>`).join('')}</div>`:''}<ul class="list">${rows}</ul></div>
-     <p class="note">কার্ডগুলো NCTB সিলেবাসের মূল ধারণা থেকে লেখা; সাল ও সংখ্যা পাঠ্যবইয়ের সাথে মিলিয়ে নিও।</p></div>`;
+     <p class="note">${rows?"":"এই অংশে এখনো কার্ড যোগ করা হয়নি।"}</p></div>`;
   }else if(view==='st'){
     const names=Object.keys(S.stashes),bid=byId(),dn=due().length;
     const rows=names.map((n,i)=>{const ids=S.stashes[n].filter(x=>bid[x]);const f=bid[ids[0]];
@@ -809,14 +814,14 @@ function render(){
      <form class="newst" id="newSt" style="margin-top:12px"><input id="newN" maxlength="30" placeholder="নতুন স্ট্যাশের নাম, যেমন: পরীক্ষার আগের রাত"><button class="pri">যোগ</button></form></div></div>`;
   }else{
     const all=allCards(),seen=seenSet(),bid=byId();
-    const wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{d,n:(S.hist[ds(d)]||[]).length}});
+    const wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{d,n:visibleHistory(ds(d)).length}});
     const mx=Math.max(GOAL,...wk.map(w=>w.n));const wd='রবি সোম মঙ্গল বুধ বৃহ শুক্র শনি'.split(' ');
     const sel=new Set(S.sel||P.map(p=>p.id));
-    const next=P.filter(p=>sel.has(p.id)).map(p=>{const cs=all.filter(c=>c.ch===p.id);return{p,f:cs.filter(c=>seen.has(c.id)).length/cs.length}}).filter(x=>x.f<1).sort((a,b)=>a.f-b.f)[0];
+    const next=P.filter(p=>sel.has(p.id)&&all.some(c=>c.ch===p.id)).map(p=>{const cs=all.filter(c=>c.ch===p.id);return{p,f:cs.filter(c=>seen.has(c.id)).length/cs.length}}).filter(x=>x.f<1).sort((a,b)=>a.f-b.f)[0];
     const opts=Object.keys(SUBJ).map(k=>`<optgroup label="${SUBJ[k].n}">${P.filter(c=>c.s===k).map(c=>`<option value="${c.id}">${SUBJ[k].one?'':(c.p===1?'১ম':'২য়')+' পত্র — '}${c.n}</option>`).join('')}</optgroup>`).join('');
     const mine=S.mine.map(x=>`<li><span>${esc(x.t)}</span><button data-del="${esc(x.id)}">মুছো</button></li>`).join('');
     m.innerHTML=`<div class="wrap">
-     <div class="sec kpis"><div class="kpi"><b>${bn(streak())}</b><span>দিনের ধারা</span></div><div class="kpi"><b>${bn(seen.size)}</b><span>পড়া আইডিয়া / ${bn(all.length)}</span></div><div class="kpi"><b>${bn(Object.values(S.srs).filter(s=>s.l>=3).length)}</b><span>পাকা (৭+ দিনের ধাপ)</span></div></div>
+     <div class="sec kpis"><div class="kpi"><b>${bn(streak())}</b><span>দিনের ধারা</span></div><div class="kpi"><b>${bn(seen.size)}</b><span>পড়া আইডিয়া / ${bn(all.length)}</span></div><div class="kpi"><b>${bn(all.filter(c=>S.srs[c.id]?.l>=3).length)}</b><span>পাকা (৭+ দিনের ধাপ)</span></div></div>
      <div class="sec"><h2>এই সপ্তাহ</h2><div class="days">${wk.map(w=>`<div><i style="height:${w.n/mx*100}%"></i>${wd[w.d.getDay()]}</div>`).join('')}</div><p class="note">দিনে লক্ষ্য ${bn(GOAL)}টি আইডিয়া</p></div>
      ${next?`<div class="sec"><h2>এরপর পড়ো</h2><button class="row" data-src="${next.p.id}"><span class="thumb">${plate(next.p.id,1)}</span><span><h3>${next.p.n}</h3><span class="note">${bn(Math.round(next.f*100))}% পড়া হয়েছে</span></span><small>খোলো</small></button></div>`:''}
      <div class="sec"><h2>ফিডে কোন অধ্যায়</h2><button id="editSel">${bn(sel.size)}টি অধ্যায় বাছা আছে — বদলাও</button></div>
@@ -907,6 +912,7 @@ $('#main').addEventListener('click',e=>{
   const st=t.closest('[data-stash]');if(st){const n=Object.keys(S.stashes)[+st.dataset.stash],bid=byId();openDeck(S.stashes[n].map(x=>bid[x]).filter(Boolean),n,'স্ট্যাশ');return}
   if(t.closest('#goRev')){openDeck(due(),'আজকের রিভিশন','স্পেসড রিপিটিশন');return}
   if(t.id==='refeed'){buildFeed();render();return}
+  if(t.id==='addFirst'){view='me';render();$('#addF').scrollIntoView();$('#fCh').focus();return}
   if(t.id==='editSel'){onboarding(false);return}
   const d=t.closest('[data-del]');if(d){const id=d.dataset.del;S.mine=S.mine.filter(x=>x.id!==id);delete S.srs[id];for(const k in S.stashes)S.stashes[k]=S.stashes[k].filter(x=>x!==id);feedList=null;save();render();toast('মুছে ফেলা হলো')}
 });
@@ -952,9 +958,9 @@ document.addEventListener('keydown',e=>{
 });
 
 function migrate(){if(S.sel&&!S.v2){const h=new Set(S.sel);P.forEach(p=>{if(p.s!=='bio')h.add(p.id)});S.sel=[...h];S.v2=true;feedList=null;save();return true}return false}
-if(migrate())setTimeout(()=>toast('সব বিষয়ের কার্ড যোগ হয়েছে'),400);
+migrate();
 render();
-if(!S.sel)onboarding(true);
+if(!S.sel && allCards().length)onboarding(true);
 
 (async()=>{
   try{
