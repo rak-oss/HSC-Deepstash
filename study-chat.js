@@ -9,9 +9,15 @@ export function readTurns(raw){
 function signedOut(){
   try{return !!localStorage.getItem('study-logout-v1')}catch{return false}
 }
+export async function timed(promise,ms,stage){
+  let timer;
+  try{return await Promise.race([promise,new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(Error(stage+'-timeout')),ms)
+  })])}finally{clearTimeout(timer)}
+}
 async function check(){
   if(signedOut())throw Error('login');
-  const r=await fetch('/sutro/session-status',{cache:'no-store',credentials:'same-origin'});
+  const r=await timed(fetch('/sutro/session-status',{cache:'no-store',credentials:'same-origin'}),12000,'session');
   if(signedOut()||r.status!==204)throw Error('login')
 }
 async function connect(){
@@ -23,15 +29,19 @@ async function connect(){
   await auth.authStateReady();
   function owner(){if(signedOut()||!authorized(c,location.origin,auth.currentUser))throw Error('login')}
   owner();
-  return {key:'deepstash-chat-v1:'+c.ownerUid,auth,async ask(prompt,alive){
+  return {key:'deepstash-chat-v1:'+c.ownerUid,auth,async ask(prompt,alive,progress){
     if(!appCheck)throw Error('check');
-    const [{getToken},{getAI,getGenerativeModel,GoogleAIBackend,ThinkingLevel}]=await Promise.all([
+    progress('AI লোড হচ্ছে…');
+    const [{getToken},{getAI,getGenerativeModel,GoogleAIBackend,ThinkingLevel}]=await timed(Promise.all([
       import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js'),
-      import('https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js')]);
-    await getToken(appCheck);await check();owner();if(!alive())return;
+      import('https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js')]),20000,'module');
+    if(!alive())return;
+    progress('অ্যাপ যাচাই হচ্ছে…');
+    await timed(getToken(appCheck),30000,'app-check');await check();owner();if(!alive())return;
     const model=getGenerativeModel(getAI(app,{backend:new GoogleAIBackend()}),{model:c.model,
       generationConfig:{maxOutputTokens:4096,thinkingConfig:{thinkingLevel:ThinkingLevel.LOW}}});
-    const result=await model.generateContent(prompt);
+    progress('Gemini উত্তর তৈরি করছে…');
+    const result=await timed(model.generateContent(prompt),75000,'gemini');
     if(!alive())return;
     await check();owner();
     const answer=result.response.text().trim();
@@ -69,11 +79,13 @@ export function mount(openConnection=connect){
  function stop(){seq++;unsubscribe?.();unsubscribe=null;client=card=null;turns=[];busy=false;input.value='';log.replaceChildren();$('span').textContent='';$('label').hidden=true;controls()}
  function close(){stop();if(d.open)d.close()}
  function fail(e){if(e.message==='login'){stop();$('#login').hidden=false;status.textContent='চ্যাটের জন্য আবার লগইন করো।'}
+ else if(/^(gemini|app-check|session|connection|module)-timeout$/.test(e.message))status.textContent='সময় শেষ ('+e.message+')। প্রশ্নটি রাখা আছে। আবার চেষ্টা করো।';
+ else if(e.code&&/^[a-z0-9_/-]{1,60}$/i.test(e.code))status.textContent='উত্তর আসেনি ('+e.code+')। আবার চেষ্টা করো।';
  else status.textContent=!navigator.onLine?'চ্যাটের জন্য ইন্টারনেট দরকার।':e.message==='check'?'অ্যাপ যাচাই হয়নি। পরে চেষ্টা করো।':'সংযোগ হয়নি। আবার চেষ্টা করো।'}
  $('#launch').onclick=async()=>{
    stop();const id=seq;$('#login').hidden=true;status.textContent='সংযোগ হচ্ছে…';d.showModal();
    try{
-     const c=await openConnection();if(id!==seq)return;client=c;
+     const c=await timed(openConnection(),30000,"connection");if(id!==seq)return;client=c;
      unsubscribe=c.auth.onAuthStateChanged(u=>{if(id===seq&&(!u||c.auth.currentUser?.uid!==u.uid||!c.key.endsWith(':'+u.uid)))close()});
      status.textContent='';
      try{turns=readTurns(localStorage.getItem(c.key))}catch{status.textContent='ইতিহাস পড়া যায়নি।'}
@@ -93,7 +105,7 @@ export function mount(openConnection=connect){
    const title=ctx?'['+ctx.title.slice(0,100)+']\n':'';
    busy=true;controls();draw();bubble(title+q,true);status.textContent='উত্তর তৈরি হচ্ছে…';
    try{
-     const a=await client.ask(promptFor(turns,q,ctx),()=>id===seq);
+     const a=await client.ask(promptFor(turns,q,ctx),()=>id===seq,msg=>{if(id===seq)status.textContent=msg});
      if(id!==seq)return;
      turns=[...turns,{q:title+q,a}].slice(-40);input.value='';status.textContent='';
      try{localStorage.setItem(client.key,JSON.stringify(turns))}catch{status.textContent='এই ব্রাউজারে ইতিহাস সেভ হয়নি।'}
