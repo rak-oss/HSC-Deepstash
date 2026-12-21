@@ -2,6 +2,7 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-
 import {getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore, doc, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import {encode, decode, decide} from './sync-core.js';
+import {createSessionManager, STATES, STATE_TEXT} from './session-recovery.js';
 
 const app=initializeApp({
   apiKey:'AIzaSyDNVzJRImiJOyHxbojd9ZvOOCMPVCd13FA',
@@ -12,6 +13,22 @@ const app=initializeApp({
   appId:'1:1066762144279:web:0c12b0ccb3a3da06e8ea52'
 });
 const auth=getAuth(app), db=getFirestore(app), bridge=window.sutroSyncBridge;
+// Basic page: Firebase may still be signed in while the AI session cookie has
+// expired. Restore it silently and open the full app; otherwise say why.
+const aiBar=document.createElement('p');
+aiBar.className='notice';aiBar.id='aiSessionBar';aiBar.setAttribute('role','status');aiBar.hidden=true;
+const aiText=document.createElement('span'),aiRetry=document.createElement('button'),aiLogin=document.createElement('a');
+aiRetry.type='button';aiRetry.className='chip';aiRetry.textContent='আবার চেষ্টা';aiRetry.hidden=true;
+aiLogin.href='/sutro/login';aiLogin.className='chip';aiLogin.textContent='লগইন';aiLogin.hidden=true;
+aiBar.append(aiText,' ',aiRetry,' ',aiLogin);
+document.querySelector('main')?.prepend(aiBar);
+const session=createSessionManager({auth,onState(state,detail){
+  aiBar.hidden=state===STATES.READY;
+  aiText.textContent=STATE_TEXT[state]+(detail?' ('+detail+')':'')+(state===STATES.ERROR?'। সাধারণ পড়া চালু আছে।':'');
+  aiRetry.hidden=!(state===STATES.ERROR||state===STATES.OFFLINE);
+  aiLogin.hidden=!(state===STATES.SIGNED_OUT||state===STATES.DENIED||state===STATES.LOGGED_OUT);
+}});
+aiRetry.addEventListener('click',async()=>{if(await session.ensure({manual:true})==='ready')location.replace('/sutro/')});
 const el=id=>document.getElementById(id);
 const login=el('cloudLogin'), sync=el('cloudSync'), logout=el('cloudLogout');
 const download=el('cloudDownload'), recovery=el('cloudRecovery');
@@ -126,6 +143,7 @@ login.addEventListener('click',async()=>{
   busy=true;controls();
   try{
     const user=(await signInWithPopup(auth,new GoogleAuthProvider())).user;
+    session.resume();
     const owner=localStorage.getItem(OWNER);
     if(owner&&owner!==user.uid){
       status('এই ডিভাইসে অন্য Google অ্যাকাউন্টের অগ্রগতি আছে। সাইন আউট করো।',true);return;
@@ -140,7 +158,7 @@ login.addEventListener('click',async()=>{
 logout.addEventListener('click',async()=>{
   if(busy)return;
   busy=true;controls();
-  try{await signOut(auth);pendingRemote=null;status('সাইন আউট হয়েছে। লোকাল অগ্রগতি এই ডিভাইসে আছে।')}
+  try{await session.logout();pendingRemote=null;status('সাইন আউট হয়েছে। লোকাল অগ্রগতি এই ডিভাইসে আছে।')}
   catch{status('সাইন আউট করা যায়নি। আবার চেষ্টা করো।',true)}
   finally{busy=false;controls()}
 });
@@ -156,7 +174,8 @@ onAuthStateChanged(auth,user=>{
   }catch{status('লোকাল স্টোরেজ পাওয়া যাচ্ছে না। সিঙ্ক বন্ধ।',true)}
 });
 window.addEventListener('sutro-progress-changed',()=>{if(auth.currentUser)schedule()});
-window.addEventListener('online',()=>void synchronize(false));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void synchronize(false)});
+window.addEventListener('online',()=>{void synchronize(false);if(session.state!==STATES.DENIED)void session.recoverToApp()});
+onAuthStateChanged(auth,user=>{if(user)void session.recoverToApp();else if(session.state!==STATES.LOGGED_OUT)session.ensure()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){void synchronize(false);if(auth.currentUser&&session.state!==STATES.DENIED)void session.recoverToApp()}});
 setInterval(()=>{if(!document.hidden&&auth.currentUser&&navigator.onLine)void synchronize(false)},60000);
 controls();

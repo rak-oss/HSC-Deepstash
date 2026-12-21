@@ -60,4 +60,30 @@ const net=await call('/sutro/session',await post(await token()),async()=>{throw 
 eq((await call('/sutro/session',{...(await post(await token())),headers:{origin:'https://other.example','content-type':'application/json'}})).status,403);
 eq((await call('/sutro/session',await post(await token()),keys,{...env,SESSION_KEY:''})).headers.get('X-Sutro-Error'),'configuration');
 const end=await call('/sutro/logout',{method:'POST',headers:{origin:ORIGIN,cookie}});eq(end.status,204);assert.match(end.headers.get('set-cookie'),/Max-Age=0/);
+
+// --- session recovery support (live-sync-staging, 21 Dec) ---
+const setCookies=r=>r.headers.getSetCookie?r.headers.getSetCookie():[r.headers.get('set-cookie')];
+eq((await call('/sutro/session-recovery.js')).status,200,'recovery module is public');
+eq((await call('/sutro/session-status')).status,401,'no cookie -> 401');
+eq((await call('/sutro/session-status',{headers:{cookie}})).status,204,'valid cookie -> 204');
+eq((await call('/sutro/session-status',{headers:{cookie}})).headers.get('cache-control'),'private, no-store');
+// expired token -> 401 so the client refreshes, not 403
+eq((await call('/sutro/session',await post(await token({iat:t-4000,exp:t-10,auth_time:t-4000})))).status,401,'expired token 401');
+// cookie never outlives the token
+const short=await call('/sutro/session',await post(await token({iat:t-3000,exp:t+600,auth_time:t-3000})));
+eq(short.status,204);assert.match(setCookies(short).join('|'),/Max-Age=(59\d|600);/,'cookie capped to token exp');
+const shortVal=setCookies(short)[0].split(';')[0].split('=').slice(1).join('=');
+eq(await validSession(env,shortVal,Date.now()+700_000),false,'session invalid after token exp');
+// logout sets marker; older sessions and pre-logout tokens are refused
+const out=await call('/sutro/logout',{method:'POST',headers:{origin:ORIGIN,cookie}});
+const outCookies=setCookies(out).join('|');assert.match(outCookies,/__Host-sutro-session=; Max-Age=0/);assert.match(outCookies,/__Host-sutro-out=\d+; Max-Age=3600; Path=\/; HttpOnly; Secure; SameSite=Strict/);n+=2;
+const marker=Math.floor(Date.now()/1000)+1; // marker one second after the old session/token were issued
+const withOut=cookie+'; __Host-sutro-out='+marker;
+eq((await call('/sutro/session-status',{headers:{cookie:withOut}})).status,401,'pre-logout session refused');
+eq((await call('/sutro/',{headers:{cookie:withOut}})).status,303,'pre-logout session cannot open app');
+const late={...(await post(await token())),headers:{origin:ORIGIN,'content-type':'application/json',cookie:'__Host-sutro-out='+marker}};
+eq((await call('/sutro/session',late)).status,401,'pre-logout token refused');
+const fresh={...(await post(await token({iat:marker+5,auth_time:marker+5,exp:marker+3600}))),headers:{origin:ORIGIN,'content-type':'application/json',cookie:'__Host-sutro-out='+marker}};
+const freshR=await handle(new Request(ORIGIN+'/sutro/session',fresh),env,keys);
+eq(freshR.status,204,'new sign-in after logout accepted');assert.match(setCookies(freshR).join('|'),/__Host-sutro-out=; Max-Age=0/,'marker cleared on new sign-in');n++;
 console.log(`Live worker: ${n} assertions passed (real RS256 tokens, fallback routing, session security).`);

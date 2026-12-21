@@ -18,3 +18,11 @@ AI explanations are untrusted text; a selected built-in card and source page are
 - The login page shows Firebase auth error codes. `auth/unauthorized-domain` means the Worker hostname is missing from Firebase Authentication → Settings → Authorized domains.
 - `STUDY_FALLBACK=on` serves `/basic/index.html` to signed-out visitors of `/sutro/`. Those `/basic/` files are only in the deployed Worker assets, not in Git. Recover them before any new asset upload, or the fallback page is lost.
 - AI Tutor uses `thinkingLevel: LOW` and `maxOutputTokens: 4096`. Gemini 3.x thinking tokens share the output limit, so the old 1536 cap could return an empty answer. Errors show a short code such as `AI/fetch-error`.
+
+## Session recovery and logout (staging, 21 Dec 2026)
+- `sutro/session-recovery.js` (public): one shared, single-flight manager. Basic page: if Firebase is signed in but the Worker cookie expired, it mints a new session, confirms it with `GET /sutro/session-status`, then opens `/sutro/` (at most one automatic redirect per 2 minutes). Failures show a status bar with the code and a retry button; study stays usable.
+- Worker: session cookie never outlives the Firebase ID token (`min(1h, token.exp)`); expired token gives 401 (client refreshes once); `POST /sutro/logout` clears the session and sets `__Host-sutro-out` (1 h) so pre-logout tokens and sessions are refused in that browser.
+- Logout order: stop recovery → wait for any in-flight mint → server logout → Firebase signOut → tell other tabs (BroadcastChannel). If server logout fails, Firebase stays signed in and an error is shown.
+- Residual risk (accepted unless owner decides otherwise): sessions are stateless. A cookie copied off the device stays valid until it expires (max 1 h, never past the token). A mint request sent before logout but processed after it can still set a cookie in a rare cross-tab race.
+- Deploy with `npx wrangler deploy` (reads `wrangler.jsonc`: compatibility date, `fetch_redirect_error`, `keep_vars`, assets from `dist/` built by `scripts/build-assets.mjs`).
+- Safe rollback: `4e869905` (has the flag). `4e998578` and `49aa5588` lack the flag, so login fails on them.

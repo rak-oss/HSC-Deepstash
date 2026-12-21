@@ -1,0 +1,23 @@
+// Cloudflare Worker config for hsc-deepstash. Secrets are NOT stored here.
+// OWNER_UID, APP_CHECK_SITE_KEY, STUDY_FALLBACK (plain text) and SESSION_KEY
+// (secret) live in Cloudflare; keep_vars stops a deploy from deleting them.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hsc-deepstash",
+  "main": "private-worker.mjs",
+  "compatibility_date": "2025-05-01",
+  // Required: before 2026-12-22, fetch(..., {redirect:'error'}) throws without
+  // this flag and every login fails with "503 · verify-network".
+  "compatibility_flags": ["fetch_redirect_error"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  // Build copies exactly the served files into dist/ (see scripts/build-assets.mjs).
+  "build": { "command": "node scripts/build-assets.mjs" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true
+  }
+}
