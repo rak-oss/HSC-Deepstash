@@ -55,7 +55,7 @@ function privateResponse(res,app=false){
 }
 const publicSutro=new Set(['/sutro/sw.js','/sutro/manifest.webmanifest','/sutro/icons/icon-192.png','/sutro/icons/icon-512.png','/sutro/icons/icon-maskable-512.png','/sutro/icons/apple-touch-icon.png','/sutro/private-login.js','/sutro/session-recovery.js']);
 const privateAssets=new Set(['/sutro/index.html','/sutro/cloud-sync.js','/sutro/sync-core.js','/sutro/firebase-init.js','/sutro/ai-tutor.js','/sutro/tutor-core.js']);
-const publicAssets=new Set(['/index.html','/1-minute/index.html','/1-minute/sw.js','/1-minute/manifest.webmanifest','/1-minute/icons/icon-192.png','/1-minute/icons/icon-512.png','/1-minute/icons/icon-maskable-512.png','/1-minute/icons/apple-touch-icon.png']);
+const publicAssets=new Set(['/study-chat.js','/index.html','/1-minute/index.html','/1-minute/sw.js','/1-minute/manifest.webmanifest','/1-minute/icons/icon-192.png','/1-minute/icons/icon-512.png','/1-minute/icons/icon-maskable-512.png','/1-minute/icons/apple-touch-icon.png']);
 function asset(req,env,path){
   const url=new URL(req.url);url.pathname=path;url.search='';
   // Do not forward bearer credentials, cookies or client-provided routing headers.
