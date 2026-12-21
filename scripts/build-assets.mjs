@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.join(ROOT, 'dist');
 const FILES = [
-  'index.html',
+  'index.html', 'study-chat.js',
   '1-minute/index.html', '1-minute/sw.js', '1-minute/manifest.webmanifest',
   '1-minute/icons/icon-192.png', '1-minute/icons/icon-512.png', '1-minute/icons/icon-maskable-512.png', '1-minute/icons/apple-touch-icon.png',
   'basic/index.html', 'basic/cloud-sync.js',
