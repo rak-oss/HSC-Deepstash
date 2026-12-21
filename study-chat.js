@@ -27,8 +27,43 @@ export async function streamAnswer(model,prompt,alive,partial){
   }
   const {r,error}=await finish;
   if(error)throw error;
-  if(r.candidates?.[0]?.finishReason==='MAX_TOKENS')throw Error('incomplete');
+  if(r.candidates?.[0]?.finishReason&&r.candidates[0].finishReason!=='STOP')throw Error('incomplete');
   return (r.text()||text).trim()
+}
+// Switch once on transport errors only. Ignore late chunks from a superseded request.
+export async function deliver({stream,full,prompt,alive,partial,progress,recheck,limit=45000}){
+  let streaming=true, timer;
+  let expire;
+  const idle=new Promise((_,reject)=>{expire=()=>{clearTimeout(timer);timer=setTimeout(()=>reject(Error('stream-timeout')),limit)}});
+  const current=()=>streaming&&alive();
+  try{
+    expire();
+    const answer=await Promise.race([idle,streamAnswer(stream,prompt,current,text=>{
+      if(!current())return;
+      expire();partial(text)
+    })]);
+    if(!alive())return;
+    if(!answer)throw Error('empty');
+    progress('স্ট্রিমিংয়ে উত্তর এসেছে।');
+    return answer
+  }catch(err){
+    streaming=false;clearTimeout(timer);
+    if(!alive())return;
+    const status=Number(err?.status||err?.customData?.status||String(err?.message).match(/\b([45]\d\d)\b/)?.[1]);
+    const code=String(err?.code||'').split('/').pop();
+    if((status>=400&&status<500&&status!==408&&status!==404)||
+       /quota|permission|safety|blocked|app.check|unauthorized|rate.limit/i.test(String(err?.message)+' '+code)||
+       !(err?.message==='stream-timeout'||code==='fetch-error'||code==='timeout'||code==='parse-failed'||status>=500||err?.name==='AbortError'||err?.name==='TypeError'))throw err;
+    partial('');
+    progress('স্ট্রিমিং থেমেছে। একবার পূর্ণ উত্তর আনার চেষ্টা করছি…');
+    await recheck();
+    if(!alive())return;
+    const {response}=await timed(full.generateContent(prompt),85000,'gemini');
+    if(!alive())return;
+    if(response.candidates?.[0]?.finishReason==='MAX_TOKENS')throw Error('incomplete');
+    progress('পূর্ণ উত্তর এসেছে।');
+    return response.text().trim()
+  }finally{streaming=false;clearTimeout(timer)}
 }
 async function check(){
   if(signedOut())throw Error('login');
@@ -53,10 +88,11 @@ async function connect(){
     if(!alive())return;
     progress('অ্যাপ যাচাই হচ্ছে…');
     await timed(getToken(appCheck),30000,'app-check');await check();owner();if(!alive())return;
-    const model=getGenerativeModel(getAI(app,{backend:new GoogleAIBackend()}),{model:c.model,
-      generationConfig:{maxOutputTokens:4096,thinkingConfig:{thinkingLevel:ThinkingLevel.LOW}}});
+    const ai=getAI(app,{backend:new GoogleAIBackend()});
+    const stream=getGenerativeModel(ai,{model:'gemini-3.5-flash-lite',generationConfig:{maxOutputTokens:3072}},{timeout:44000});
+    const full=getGenerativeModel(ai,{model:c.model,generationConfig:{maxOutputTokens:4096,thinkingConfig:{thinkingLevel:ThinkingLevel.LOW}}},{timeout:80000});
     progress('Gemini উত্তর তৈরি করছে…');
-    const answer=await timed(streamAnswer(model,prompt,alive,partial),125000,'gemini');
+    const answer=await deliver({stream,full,prompt,alive,partial,progress,recheck:async()=>{await check();owner()}});
     if(!alive())return;
     await check();owner();
 
@@ -84,7 +120,7 @@ export function mount(openConnection=connect){
  <dialog aria-label="Deepstash AI"><header><strong>Deepstash AI</strong><button id="clear">চ্যাট মুছো</button><button id="close" aria-label="বন্ধ করো">✕</button></header>
  <div id="log" role="log"></div><div id="status" role="status"></div><a hidden id="login" href="/sutro/login">Google দিয়ে প্রবেশ করো</a>
  <label hidden><input type="checkbox"><span></span></label>
- <small>Gemini-তে প্রশ্ন ও আগের ৬টি কথোপকথন যাবে। এই ব্রাউজারে শেষ ৪০টি রাখা হবে। উত্তর বইয়ের সঙ্গে মিলিয়ে নিও।</small>
+ <small>Gemini-তে প্রশ্ন ও আগের ৬টি কথোপকথন যাবে। সংযোগ ব্যর্থ হলে একবার আবার পাঠানো হতে পারে। এই ব্রাউজারে শেষ ৪০টি রাখা হবে। উত্তর বইয়ের সঙ্গে মিলিয়ে নিও।</small>
  <form><textarea rows="2" maxlength="2000" aria-label="প্রশ্ন" placeholder="কী জানতে চাও?"></textarea><button id="send">পাঠাও</button></form></dialog>`;
  const $=q=>root.querySelector(q),d=$('dialog'),log=$('#log'),input=$('textarea'),status=$('#status');
  let seq=0,client,turns=[],card,unsubscribe,busy=false;
@@ -120,14 +156,15 @@ export function mount(openConnection=connect){
    const title=ctx?'['+ctx.title.slice(0,100)+']\n':'';
    busy=true;controls();draw();bubble(title+q,true);status.textContent='উত্তর তৈরি হচ্ছে…';
    try{
-     let draft;
-     const a=await client.ask(promptFor(turns,q,ctx),()=>id===seq&&busy,msg=>{if(id===seq)status.textContent=msg},text=>{
+     let draft,mode="";
+     const a=await client.ask(promptFor(turns,q,ctx),()=>id===seq&&busy,msg=>{if(id===seq){status.textContent=msg;if(msg.endsWith('এসেছে।'))mode=msg}},text=>{
        if(id!==seq||!busy)return;
+       if(!text){draft?.remove();draft=null;return}
        if(!draft){draft=document.createElement('p');log.append(draft)}
        draft.textContent=text;log.scrollTop=log.scrollHeight;
      });
      if(id!==seq)return;
-     turns=[...turns,{q:title+q,a}].slice(-40);input.value='';status.textContent='';
+     turns=[...turns,{q:title+q,a}].slice(-40);input.value='';status.textContent=mode;
      try{localStorage.setItem(client.key,JSON.stringify(turns))}catch{status.textContent='এই ব্রাউজারে ইতিহাস সেভ হয়নি।'}
      draw()
    }catch(e){if(id===seq){draw();fail(e)}}
