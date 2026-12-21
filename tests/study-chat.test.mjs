@@ -56,3 +56,11 @@ for(const phase of ['init','token']){
 for(const f of ['sutro/private-login.js','sutro/ai-tutor.js','study-chat.js'])assert(!readFileSync(f,'utf8').includes("fetch('/sutro/session'"));
 for(const f of ['index.html','sutro/index.html','basic/index.html','1-minute/index.html'])assert(readFileSync(f,'utf8').includes('src="/study-chat.js"'));
 console.log('Chat and logout regression checks passed (mock DOM, auth and model)');
+const {streamAnswer,timed}=await import('../study-chat.js');
+const partial=[];
+const model={generateContentStream:async()=>({stream:(async function*(){for(const t of ['২+৩',' = ৫'])yield {text:()=>t}})(),response:Promise.resolve({text:()=>'২+৩ = ৫'})})};
+assert.equal(await streamAnswer(model,'q',()=>true,x=>partial.push(x)),'২+৩ = ৫');
+assert.deepEqual(partial,['২+৩','২+৩ = ৫']);
+assert.equal(await streamAnswer(model,'q',()=>false,()=>assert.fail()),undefined);
+await assert.rejects(timed(new Promise(()=>{}),5,'gemini'),/gemini-timeout/);
+console.log('Streaming, cancellation and timeout checks passed');
