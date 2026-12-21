@@ -712,7 +712,15 @@ function norm(d){
   if(!Object.keys(o.stashes).length)o.stashes['গুরুত্বপূর্ণ']=[];
   return o;
 }
-try{const r=localStorage.getItem(KEY);if(r)S=norm(JSON.parse(r))}catch(e){}
+function keepPrior(key,raw){
+  if(raw===null)return;
+  const archive=key+'.before-deepstash-chat-v1';
+  if(localStorage.getItem(archive)!==null)return;
+  localStorage.setItem(archive,raw);
+  if(localStorage.getItem(archive)!==raw)throw Error('backup-failed');
+}
+let progressLocked=false;
+try{const r=localStorage.getItem(KEY);if(r)S=norm(JSON.parse(r));keepPrior(KEY,r)}catch(e){progressLocked=true}
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -748,7 +756,7 @@ const COLL=[
 
 // ---------- sync ----------
 let dbRef=null,saveT=null,saving=false,pending=false;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(dbRef){clearTimeout(saveT);saveT=setTimeout(push,900)}}
+function save(){if(progressLocked){toast('ব্যাকআপ হয়নি। আগের তথ্য অক্ষত রাখতে সেভ বন্ধ আছে।');return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(dbRef){clearTimeout(saveT);saveT=setTimeout(push,900)}}
 async function push(){if(saving){pending=true;return}saving=true;try{await dbRef.set({srs:S.srs,stashes:S.stashes,mine:S.mine,hist:S.hist,sel:S.sel,v2:S.v2,at:Date.now()})}catch(e){}saving=false;if(pending){pending=false;push()}}
 
 function markSeen(id){const t=today();const a=S.hist[t]||(S.hist[t]=[]);if(!a.includes(id)){a.push(id);save();goal()}}
@@ -968,13 +976,14 @@ document.addEventListener('keydown',e=>{
 });
 
 function migrate(){if(S.sel&&!S.v2){const h=new Set(S.sel);P.forEach(p=>{if(p.s!=='bio')h.add(p.id)});S.sel=[...h];S.v2=true;feedList=null;save();return true}return false}
-migrate();
+if(!progressLocked)migrate();
 render();
+if(progressLocked)toast("ব্যাকআপ হয়নি। আগের তথ্য অক্ষত রাখতে সেভ বন্ধ আছে।");
 if(!S.sel && allCards().length)onboarding(true);
 
 (async()=>{
   try{
-    if(!window.claude||!claude.use)return;
+    if(progressLocked||!window.claude||!claude.use)return;
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
     if(!db||!user)return;
     const uid=await user.id();if(!uid)return;
