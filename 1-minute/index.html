@@ -850,6 +850,16 @@ function openDeck(cards,t,s){
   $('#track').innerHTML=cards.map(c=>cardHTML(c,'deck')).join('')+`<div class="fs"><div class="card end"><h2>শেষ!</h2><p>${bn(cards.length)}টি আইডিয়া দেখা হলো।</p><button class="pri" data-x>ফিরে যাও</button></div></div>`;
   $('#deck').classList.add('on');$('#track').scrollLeft=0;dots();watch();
 }
+window.addEventListener('study-chat-context',e=>{
+ const deckOpen=$('#deck').classList.contains('on');
+ if(!deckOpen&&view!=='feed')return;
+ const c=deckOpen?deck[idx()]:feedList?.find(x=>{
+   const el=document.querySelector('#feed .card[data-id="'+CSS.escape(x.id)+'"]');
+   if(!el)return false;
+   const box=el.getBoundingClientRect();return box.top<innerHeight/2&&box.bottom>innerHeight/2
+ });
+ if(c){const m=S.mine.find(x=>x.id===c.id);e.detail({title:m?.t||plain(c.t),text:(m?.b||plain(c.b)).slice(0,2000),personal:!!c.own})}
+});
 function idx(){const t=$('#track');return Math.round(t.scrollLeft/t.clientWidth)}
 function go(i){const sl=$('#track').children;i=Math.max(0,Math.min(sl.length-1,i));sl[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
 function dots(){const i=idx();$('#dots').innerHTML=deck.length<=24?deck.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):`<span class="note">${bn(Math.min(i+1,deck.length))}/${bn(deck.length)}</span>`}
@@ -986,5 +996,6 @@ if(!S.sel && allCards().length)onboarding(true);
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
+<script type="module" src="/study-chat.js"></script>
 </body>
 </html>
